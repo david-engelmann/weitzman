@@ -56,7 +56,6 @@ Reproduce locally with `./.venv/bin/python benchmarks/bench_best_of_n.py`:
 ```text
 weitzman Best-of-8 Sequential Search Benchmark (N = 5000 episodes, 8 candidates)
 Top reservation order: symbolic_verifier_synth(90.9) -> frontier_reasoner(81.4) -> mid_coder_sonnet(80.1) -> specialist_prover(76.1) ...
-Runtime: 2.95 ms
 ------------------------------------------------------------------------------------
 Policy                       Avg Probes    Total Compute   Mean Net Utility
 ------------------------------------------------------------------------------------
@@ -66,6 +65,10 @@ Cheapest-First (>=88)              6.65          67690.9             79.597
 ------------------------------------------------------------------------------------
 Compute saved vs Fixed Best-of-8: 60.49%
 ```
+
+<!-- bench-provenance:start -->
+> **Library time:** median **4.49 ms** (IQR 2.37–20.93 ms) over 5 runs · wall time 472.23 ms · Apple M3 Max · rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew) · Python 3.12.7 · outcome lines verified identical across all runs · [raw results](./benchmarks/results/latest.json)
+<!-- bench-provenance:end -->
 
 ---
 

@@ -1,0 +1,32 @@
+{
+  "bench_script": "benchmarks/bench_best_of_n.py",
+  "iqr_library_ms": [
+    2.37,
+    20.925
+  ],
+  "machine": {
+    "cpu": "Apple M3 Max",
+    "loadavg": [
+      112.26904296875,
+      103.4033203125,
+      115.544921875
+    ],
+    "platform": "macOS-14.6-arm64-arm-64bit",
+    "python": "3.12.7",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+  },
+  "measured_at_parent_sha": "staged-in-scratch",
+  "measured_on": "2026-11-28",
+  "median_library_ms": 4.49,
+  "median_wall_ms": 472.23,
+  "repo": "weitzman",
+  "runs_library_ms": [
+    4.49,
+    5.05,
+    2.33,
+    2.41,
+    36.8
+  ],
+  "stdout": "weitzman Best-of-8 Sequential Search Benchmark (N = 5000 episodes, 8 candidates)\nTop reservation order: symbolic_verifier_synth(90.9) -> frontier_reasoner(81.4) -> mid_coder_sonnet(80.1) -> specialist_prover(76.1) ...\nRuntime: 4.49 ms\nWall time: 419.71 ms (incl. baselines & data generation)\n------------------------------------------------------------------------------------\nPolicy                       Avg Probes    Total Compute   Mean Net Utility\n------------------------------------------------------------------------------------\nweitzman (Pandora Box)             1.81          41284.2             84.286\nFixed Best-of-8                    8.00         104500.0             72.681\nCheapest-First (>=88)              6.65          67690.9             79.597\n------------------------------------------------------------------------------------\nCompute saved vs Fixed Best-of-8: 60.49%\n",
+  "version": "0.1.0"
+}

@@ -57,6 +57,7 @@ def sample_beta(a: float, b: float, seed_base: int) -> float:
 
 
 def run_benchmark() -> None:
+    t_wall0 = time.perf_counter()
     # 8 heterogeneous candidate branches/models (costs in normalized compute units, scores in [0, 100])
     boxes = [
         weitzman.CandidateBox.uniform("regex_heuristic", cost=0.35, low=15.0, high=68.0),
@@ -99,11 +100,13 @@ def run_benchmark() -> None:
 
     cost_saving_vs_all = 100.0 * (1.0 - rep.weitzman_total_cost / rep.best_of_all_total_cost)
     order_str = " -> ".join(f"{r.id}({r.reservation_price:.1f})" for r in sched.reservations()[:4])
+    wall_ms = (time.perf_counter() - t_wall0) * 1000.0
 
     print(
         f"weitzman Best-of-8 Sequential Search Benchmark (N = {n_episodes} episodes, 8 candidates)\n"
         f"Top reservation order: {order_str} ...\n"
         f"Runtime: {elapsed_ms:.2f} ms\n"
+        f"Wall time: {wall_ms:.2f} ms (incl. baselines & data generation)\n"
         f"------------------------------------------------------------------------------------\n"
         f"{'Policy':<26} {'Avg Probes':>12} {'Total Compute':>16} {'Mean Net Utility':>18}\n"
         f"------------------------------------------------------------------------------------\n"
