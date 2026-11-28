@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="weitzman logo">
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="#0B0F17" stroke="#1E293B" stroke-width="2"/>
+  <rect x="26" y="34" width="22" height="22" rx="5" fill="#06B6D4" fill-opacity="0.35" stroke="#06B6D4" stroke-width="2"/>
+  <rect x="53" y="48" width="22" height="22" rx="5" fill="#F59E0B" fill-opacity="0.45" stroke="#F59E0B" stroke-width="2.5"/>
+  <rect x="80" y="66" width="22" height="22" rx="5" fill="#475569" fill-opacity="0.25" stroke="#64748B" stroke-width="1.8" stroke-dasharray="3,2"/>
+  <line x1="20" y1="59" x2="108" y2="59" stroke="#10B981" stroke-width="2.2" stroke-dasharray="5,4"/>
+  <circle cx="64" cy="59" r="5" fill="#10B981"/>
+</svg>

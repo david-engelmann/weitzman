@@ -1,0 +1,20 @@
+[package]
+name = "weitzman-py"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Python bindings for weitzman: Pandora's Box optimal sequential search, reservation prices, and adaptive Best-of-N probing"
+publish = false
+
+[lib]
+name = "_weitzman"
+crate-type = ["cdylib"]
+
+[features]
+extension-module = ["pyo3/extension-module"]
+
+[dependencies]
+weitzman = { path = "../weitzman" }
+pyo3 = { version = "0.24", features = ["abi3-py39"] }
