@@ -57,6 +57,6 @@
     <text x="28" y="236" fill="#F87171" class="mono l6">Fixed Best-of-8                    8.00         104500.0             72.681</text>
     <text x="28" y="258" fill="#CBD5E1" class="mono l7">Cheapest-First (&gt;=88)              6.65          67690.9             79.597</text>
     <text x="28" y="280" fill="#CBD5E1" class="mono l8">------------------------------------------------------------------------------------</text>
-    <text x="28" y="302" fill="#6EE7B7" class="mono l9">✓ 60.49% compute saved vs Fixed Best-of-8 with highest net utility (1.93 ms)</text>
+    <text x="28" y="302" fill="#6EE7B7" class="mono l9">✓ 60.49% compute saved vs Fixed Best-of-8 with highest net utility (2.95 ms)</text>
   </g>
 </svg>

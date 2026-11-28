@@ -56,7 +56,7 @@ Reproduce locally with `./.venv/bin/python benchmarks/bench_best_of_n.py`:
 ```text
 weitzman Best-of-8 Sequential Search Benchmark (N = 5000 episodes, 8 candidates)
 Top reservation order: symbolic_verifier_synth(90.9) -> frontier_reasoner(81.4) -> mid_coder_sonnet(80.1) -> specialist_prover(76.1) ...
-Runtime: 1.93 ms
+Runtime: 2.95 ms
 ------------------------------------------------------------------------------------
 Policy                       Avg Probes    Total Compute   Mean Net Utility
 ------------------------------------------------------------------------------------
@@ -83,6 +83,7 @@ Compute saved vs Fixed Best-of-8: 60.49%
 | [**`myerson`**](https://github.com/david-engelmann/myerson) | Counterfactual DAG Shapley & Agent Pruning | Order-ideal Harsanyi attribution, synergy matrices & deadweight subagent pruning. |
 | [**`vickrey`**](https://github.com/david-engelmann/vickrey) | Second-Score Auctions, VCG & Escrows | Multi-attribute subagent procurement & Holmström–Laffont anti-shirking bonds. |
 | [**`kamenica`**](https://github.com/david-engelmann/kamenica) | Rational Inattention & Persuasion Auditing | Blahut–Arimoto telemetry compression & selective-disclosure sycophancy detection. |
+| [**`walras`**](https://github.com/david-engelmann/walras) | Fisher DRF & Arrow–Debreu General Equilibrium | Multi-resource Eisenberg–Gale / Leontief DRF shadow prices & 11-crate full-stack clearing. |
 
 ---
 
