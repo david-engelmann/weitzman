@@ -119,7 +119,7 @@ Compute saved vs Fixed Best-of-8: 60.49%
 ```
 
 <!-- bench-provenance:start -->
-> **Library time:** median **4.49 ms** (IQR 2.37–20.93 ms) over 5 runs · wall time 472.23 ms · Apple M3 Max · rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew) · Python 3.12.7 · outcome lines verified identical across all runs · [raw results](./benchmarks/results/latest.json)
+> **Library time:** median **4.49 ms** (IQR 2.37 to 20.93 ms) over 5 runs · wall time 472.23 ms · Apple M3 Max · rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew) · Python 3.12.7 · outcome lines verified identical across all runs · [raw results](./benchmarks/results/latest.json)
 <!-- bench-provenance:end -->
 
 The cross-library comparison in [scalepan](https://github.com/david-engelmann/scalepan) runs this crate on a different episode family and reports the result there.
