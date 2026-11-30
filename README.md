@@ -6,9 +6,6 @@
 
 weitzman decides which candidate model, tool, or reasoning branch to try next and when to stop, by computing each candidate's Weitzman reservation price from its cost and value prior and probing in descending order until the best value seen beats every remaining price.
 
-[![Crates.io](https://img.shields.io/crates/v/weitzman.svg?style=flat-square&logo=rust)](https://crates.io/crates/weitzman)
-[![PyPI](https://img.shields.io/pypi/v/weitzman.svg?style=flat-square&logo=python&logoColor=white)](https://pypi.org/project/weitzman/)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](https://pypi.org/project/weitzman/)
 [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](./crates/weitzman/src/lib.rs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)
 
