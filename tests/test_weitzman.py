@@ -73,3 +73,92 @@ def test_validation_rejects_cycles_and_bad_inputs() -> None:
     b = weitzman.CandidateBox.uniform("b", 1.0, 0.0, 10.0, prerequisite_ids=["a"])
     with pytest.raises(ValueError, match="cycle"):
         weitzman.PandoraScheduler([a, b])
+
+
+def test_sigma_uniform_closed_form() -> None:
+    box = weitzman.CandidateBox.uniform("u", cost=2.0, low=0.0, high=20.0)
+    # sigma = high - sqrt(2 * c * width) = 20 - sqrt(80)
+    assert math.isclose(box.reservation_price(), 20.0 - math.sqrt(80.0), abs_tol=1e-9)
+    assert math.isclose(box.expected_excess(box.reservation_price()), 2.0, abs_tol=1e-9)
+
+
+def test_sigma_discrete_exact() -> None:
+    box = weitzman.CandidateBox.discrete(
+        "d", cost=1.5, values=[0.0, 10.0, 20.0], probs=[0.25, 0.5, 0.25]
+    )
+    sigma = box.reservation_price()
+    excess = sum(max(v - sigma, 0.0) * p for v, p in zip([0.0, 10.0, 20.0], [0.25, 0.5, 0.25]))
+    assert math.isclose(excess, 1.5, abs_tol=1e-9)
+    assert math.isclose(box.expected_gross_value(), 10.0, abs_tol=1e-12)
+
+
+def test_expected_gross_values() -> None:
+    assert math.isclose(
+        weitzman.CandidateBox.uniform("u", cost=1.0, low=2.0, high=8.0).expected_gross_value(),
+        5.0,
+        abs_tol=1e-12,
+    )
+    assert math.isclose(
+        weitzman.CandidateBox.normal("n", cost=1.0, mean=7.5, std_dev=2.0).expected_gross_value(),
+        7.5,
+        abs_tol=1e-12,
+    )
+    beta = weitzman.CandidateBox.beta("b", cost=1.0, alpha=2.0, beta=3.0, scale=10.0, shift=1.0)
+    assert math.isclose(beta.expected_gross_value(), 1.0 + 10.0 * 0.4, abs_tol=1e-12)
+
+
+def test_reservations_sorted_descending() -> None:
+    boxes = [
+        weitzman.CandidateBox.uniform("a", cost=1.0, low=0.0, high=10.0),
+        weitzman.CandidateBox.uniform("b", cost=0.5, low=0.0, high=30.0),
+        weitzman.CandidateBox.normal("c", cost=2.0, mean=12.0, std_dev=3.0),
+    ]
+    sched = weitzman.PandoraScheduler(boxes)
+    res = sched.reservations()
+    sigmas = [r.reservation_price for r in res]
+    assert sigmas == sorted(sigmas, reverse=True)
+    step = sched.next_action()
+    assert step.action == "probe"
+    assert step.probe_ids == [res[0].id]
+
+
+def test_stop_commits_outside_option_when_all_sigmas_below() -> None:
+    boxes = [weitzman.CandidateBox.uniform("a", cost=5.0, low=0.0, high=6.0)]
+    sched = weitzman.PandoraScheduler(boxes, outside_option=100.0)
+    step = sched.next_action()
+    assert step.action == "stop"
+    assert step.commit_id == "outside_option"
+    assert step.current_best == 100.0
+
+
+def test_record_outcome_errors_and_reset() -> None:
+    sched = weitzman.PandoraScheduler(
+        [weitzman.CandidateBox.uniform("a", cost=1.0, low=0.0, high=10.0)]
+    )
+    with pytest.raises(ValueError):
+        sched.record_outcome("ghost", 1.0)
+    sched.record_outcome("a", 4.0)
+    with pytest.raises(ValueError):
+        sched.record_outcome("a", 4.0)
+    assert sched.current_best == 4.0
+    assert math.isclose(sched.total_probe_spend, 1.0, abs_tol=1e-12)
+    sched.reset()
+    assert sched.current_best is None
+    assert sched.total_probe_spend == 0.0
+
+
+def test_snapshot_roundtrip() -> None:
+    sched = weitzman.PandoraScheduler(
+        [
+            weitzman.CandidateBox.uniform("a", cost=1.0, low=0.0, high=10.0),
+            weitzman.CandidateBox.normal(
+                "b", cost=0.5, mean=5.0, std_dev=2.0, prerequisite_ids=["a"]
+            ),
+        ],
+        outside_option=1.5,
+    )
+    restored = weitzman.PandoraScheduler.from_bytes(sched.to_bytes())
+    assert restored.to_bytes() == sched.to_bytes()
+    assert restored.next_action().probe_ids == sched.next_action().probe_ids
+    with pytest.raises(ValueError):
+        weitzman.PandoraScheduler.from_bytes(b"junk")
