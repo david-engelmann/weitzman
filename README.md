@@ -1,10 +1,10 @@
 <div align="center">
 
-![weitzman — Pandora's Box Optimal Sequential Search](./assets/banner.jpg)
+![weitzman, Pandora's Box optimal sequential search](./assets/banner.jpg)
 
 # weitzman
 
-**Pandora's Box optimal sequential search, exact reservation prices, and adaptive Best-of-N probing for multi-agent tool and reasoning routing.**
+weitzman decides which candidate model, tool, or reasoning branch to try next and when to stop, by computing each candidate's Weitzman reservation price from its cost and value prior and probing in descending order until the best value seen beats every remaining price.
 
 [![Crates.io](https://img.shields.io/crates/v/weitzman.svg?style=flat-square&logo=rust)](https://crates.io/crates/weitzman)
 [![PyPI](https://img.shields.io/pypi/v/weitzman.svg?style=flat-square&logo=python&logoColor=white)](https://pypi.org/project/weitzman/)
@@ -16,23 +16,73 @@
 
 ---
 
-## Why `weitzman` Exists
+## 30-second run
 
-Fixed `Best-of-8` code generation burns $8\times$ tokens even when candidate #1 already solved the task cleanly, while naive `cheapest-first` routing wastes Sequential budget probing low-ceiling tools before ever consulting high-upside verifiers or reasoners.
+From a clone, with a Rust toolchain installed:
 
-Named after **Martin L. Weitzman** (1979), `weitzman` computes exact **reservation prices** $\sigma_i$ across Beta, Gaussian, Uniform, and Empirical/Discrete priors (`E[max(V_i - sigma_i, 0)] = c_i`), probes in optimal descending $\sigma_i$ order (respecting DAG prerequisites), stops the instant $v^* \ge \max_i \sigma_i$, and prunes redundant parallel batch slots (`next_batch`).
+```bash
+cargo run -p weitzman --example quickstart
+```
+
+Output:
+
+```text
+frontier_reasoner    sigma= 88.09  E[V]= 82.70  cost= 6.00
+specialist_tool      sigma= 84.80  E[V]= 78.00  cost= 1.80
+fast_coder           sigma= 82.80  E[V]= 62.50  cost= 0.50
+After observing 98.0 -> Stop
+```
+
+Each line is a candidate with its reservation price `sigma`, prior mean `E[V]`, and cost to try. The scheduler opens the highest `sigma` first. Once it observes 98.0, no remaining candidate's `sigma` exceeds that value, so it stops without paying for the other two. The gap in `sigma` is much smaller than the gap in mean, since `sigma` also prices in cost and spread. `fast_coder` trails `frontier_reasoner` by 20.20 in mean but only 5.29 in `sigma`.
+
+Prerequisites and parallel batches:
+
+```bash
+cargo run -p weitzman --example batch
+```
+
+```text
+unit_tests   sigma= 93.68  cost=0.50  after=["draft_patch"]
+draft_patch  sigma= 82.00  cost=1.00  after=[]
+big_model    sigma= 79.70  cost=5.00  after=[]
+small_model  sigma= 79.60  cost=0.40  after=[]
+batch of up to 3 -> ["draft_patch", "big_model", "small_model"]
+after draft_patch=74.0 -> Probe ["unit_tests"]
+probe spend so far: 1.00
+```
+
+`unit_tests` has the highest price but waits for `draft_patch`, its prerequisite.
 
 ![weitzman Best-of-8 money shot](./assets/money-shot.svg)
-
----
-
-## Live Terminal Session
 
 ![weitzman live terminal session](./assets/demo.svg)
 
 ---
 
-## Quickstart
+## Scope
+
+| Surface | What it does | Entry point |
+| :--- | :--- | :--- |
+| Reservation prices | Solves `E[max(V - sigma, 0)] = cost` for discrete, uniform, normal, and scaled Beta priors | `CandidateBox::reservation_price` |
+| Sequential policy | Recommends the next box to open or the stop, given what has been observed | `PandoraScheduler::next_action` |
+| Prerequisites | Respects an acyclic "open A before B" graph and rejects cycles at construction | `CandidateBox` `prerequisite_ids` |
+| Parallel batches | Recommends up to `max_parallel` boxes at once, dropping slots whose marginal gain does not cover their cost | `PandoraScheduler::next_batch` |
+| Offline evaluation | Replays outcome rows against open-everything and cheapest-first baselines | `PandoraScheduler::evaluate_episodes` |
+| Snapshots | Binary save and load of the scheduler and its live search state | `to_bytes`, `from_bytes` |
+| Python bindings | The same API as a PyO3 extension module | `crates/weitzman-py` |
+
+| Out of scope | Notes |
+| :--- | :--- |
+| Learning the priors | Callers supply each box's distribution |
+| Correlated boxes | Reservation prices assume each box's value is independent of the others |
+| Running the candidates | The scheduler recommends, the caller opens boxes and reports values with `record_outcome` |
+| Network, async, or unsafe code | The core crate forbids `unsafe` |
+
+The single-box reservation-price rule is optimal for independent boxes without prerequisites. With prerequisites the scheduler follows the same descending order over the boxes that are currently unlocked, and the batch rule is a heuristic.
+
+---
+
+## Python
 
 ```python
 import weitzman
@@ -47,11 +97,13 @@ sched.record_outcome(step.probe_ids[0], 98.0)
 assert sched.next_action().action == "stop"
 ```
 
+Building the extension is covered in [docs/python-and-benchmark.md](./docs/python-and-benchmark.md).
+
 ---
 
-## Benchmark: 5,000 Best-of-8 Routing Episodes
+## Benchmark
 
-Reproduce locally with `./.venv/bin/python benchmarks/bench_best_of_n.py`:
+5,000 seeded Best-of-8 routing episodes. Reproduce with `./.venv/bin/python benchmarks/bench_best_of_n.py` after the Python setup. The runtime lines the script also prints are omitted below.
 
 ```text
 weitzman Best-of-8 Sequential Search Benchmark (N = 5000 episodes, 8 candidates)
@@ -70,26 +122,41 @@ Compute saved vs Fixed Best-of-8: 60.49%
 > **Library time:** median **4.49 ms** (IQR 2.37–20.93 ms) over 5 runs · wall time 472.23 ms · Apple M3 Max · rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew) · Python 3.12.7 · outcome lines verified identical across all runs · [raw results](./benchmarks/results/latest.json)
 <!-- bench-provenance:end -->
 
+The cross-library comparison in [scalepan](https://github.com/david-engelmann/scalepan) runs this crate on a different episode family and reports the result there.
+
 ---
 
-## The Agent Economics Suite
+## Sibling libraries
 
-| Library | Mechanism | Production Problem Solved |
-| :--- | :--- | :--- |
-| [**`chow`**](https://github.com/david-engelmann/chow) | Costly State Verification & Bellman Cascades | Routes noisy inspection tiers & Stackelberg spot audits (`-75.0%` cost vs. static cutoff). |
-| [**`wald`**](https://github.com/david-engelmann/wald) | Anytime-Valid Betting E-Processes & A/B | Sequential evals, drift detectors & `e-BH` FDR (`-63.6%` samples, valid $\alpha \le 5\%$). |
-| [**`brierbook`**](https://github.com/david-engelmann/brierbook) | Cholesky Correlation LMSR & Truth Serum | Discounts correlated LLM judge clones + small-$N$ RBTS (`82.2%` vs. `63.0%` majority vote). |
-| [**`kantor`**](https://github.com/david-engelmann/kantor) | Picard Min-Cut & Shadow-Price Context Compiler | Exact DAG ancestor closures with KV-cache & spam pricing (`100.3%` util @ `19.0%` cost). |
-| [**`deror`**](https://github.com/david-engelmann/deror) | Karma Clearinghouse, Bundles & Cycle Netting | Non-monetary Gale-Shapley / Walrasian locks & deadlock swaps (`1.0 ep` p99, `0` lockouts). |
-| [**`pigou`**](https://github.com/david-engelmann/pigou) | EIP-1559 Congestion Tolls & Naor Admission | Multi-resource token base-fees & queue tolls (`0` HTTP 429 storms, live `kantor` $\lambda_t$). |
-| **`weitzman`** *(this repo)* | Pandora's Box Optimal Sequential Search | Exact reservation-price Best-of-$N$ & DAG probing (`>55%` compute saved vs. fixed Best-of-$N$). |
-| [**`harsanyi`**](https://github.com/david-engelmann/harsanyi) | Counterfactual DAG Shapley & Agent Pruning | Order-ideal Harsanyi attribution, synergy matrices & deadweight subagent pruning. |
-| [**`vickrey`**](https://github.com/david-engelmann/vickrey) | Second-Score Auctions, VCG & Escrows | Multi-attribute subagent procurement & Holmström–Laffont anti-shirking bonds. |
-| [**`kamenica`**](https://github.com/david-engelmann/kamenica) | Rational Inattention & Persuasion Auditing | Blahut–Arimoto telemetry compression & selective-disclosure sycophancy detection. |
-| [**`walras`**](https://github.com/david-engelmann/walras) | Fisher DRF & Arrow–Debreu General Equilibrium | Multi-resource Eisenberg–Gale / Leontief DRF shadow prices & 11-crate full-stack clearing. |
+Each library implements one mechanism for one decision an agent system makes repeatedly.
+
+| Library | Mechanism |
+| :--- | :--- |
+| [`chow`](https://github.com/david-engelmann/chow) | Costly state verification and spot-audit scheduling |
+| [`wald`](https://github.com/david-engelmann/wald) | Anytime-valid betting e-processes, confidence sequences, and drift detectors |
+| [`brierbook`](https://github.com/david-engelmann/brierbook) | Correlation-discounted judge markets and Bayesian Truth Serum |
+| [`kantor`](https://github.com/david-engelmann/kantor) | Shadow-priced, dependency-closed context compilation |
+| [`deror`](https://github.com/david-engelmann/deror) | Non-monetary karma clearinghouse, matching, and deadlock netting |
+| [`pigou`](https://github.com/david-engelmann/pigou) | Congestion tolls and queue admission pricing |
+| `weitzman` (this repo) | Pandora's Box reservation prices and sequential search |
+| [`harsanyi`](https://github.com/david-engelmann/harsanyi) | Counterfactual Shapley credit attribution and step pruning |
+| [`vickrey`](https://github.com/david-engelmann/vickrey) | Second-score procurement auctions, VCG, and escrows |
+| [`kamenica`](https://github.com/david-engelmann/kamenica) | Rational inattention compression and persuasion auditing |
+| [`walras`](https://github.com/david-engelmann/walras) | Fisher and Arrow-Debreu general equilibrium clearing |
+| [`scalepan`](https://github.com/david-engelmann/scalepan) | Benchmarks the libraries above against each other on shared scenarios |
+
+---
+
+## Documentation
+
+- [docs/README.md](./docs/README.md) is the index.
+- [docs/reservation-prices.md](./docs/reservation-prices.md) covers the four priors, how `sigma` is solved, and input rules.
+- [docs/scheduler.md](./docs/scheduler.md) covers the stopping rule, prerequisites, batches, offline evaluation, and snapshots.
+- [docs/python-and-benchmark.md](./docs/python-and-benchmark.md) covers the Python setup and how to reproduce the benchmark.
+- [CHANGELOG.md](./CHANGELOG.md), [CONTRIBUTING.md](./CONTRIBUTING.md), and [SECURITY.md](./SECURITY.md).
 
 ---
 
 ## License
 
-MIT License — Copyright (c) 2026 David Engelmann. See [LICENSE](./LICENSE).
+MIT. Copyright (c) 2026 David Engelmann. See [LICENSE](./LICENSE).
