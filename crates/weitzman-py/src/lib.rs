@@ -122,6 +122,19 @@ impl CandidateBox {
         self.inner.reservation_price()
     }
 
+    /// Return a NEW box whose prior is the empirical-Bayes conjugate
+    /// posterior after `observations` (this box is frozen and stays
+    /// unchanged). See the core `RewardDistribution::updated` docs for
+    /// the per-family conjugacy and the `prior_strength` semantics.
+    #[pyo3(signature = (observations, prior_strength=25.0))]
+    fn update_prior(&self, observations: Vec<f64>, prior_strength: f64) -> PyResult<Self> {
+        let mut inner = self.inner.clone();
+        inner
+            .update_prior(&observations, prior_strength)
+            .map_err(to_py_err)?;
+        Ok(Self { inner })
+    }
+
     fn __repr__(&self) -> String {
         format!(
             "CandidateBox(id={:?}, cost={}, reservation_price={:.4})",
@@ -338,6 +351,22 @@ impl PandoraScheduler {
 
     fn reset(&mut self) {
         self.inner.reset();
+    }
+
+    /// Apply the conjugate prior update to an unopened box between
+    /// episodes; returns the updated reservation record.
+    #[pyo3(signature = (box_id, observations, prior_strength=25.0))]
+    fn update_prior(
+        &mut self,
+        box_id: &str,
+        observations: Vec<f64>,
+        prior_strength: f64,
+    ) -> PyResult<BoxReservation> {
+        let inner = self
+            .inner
+            .update_prior(box_id, &observations, prior_strength)
+            .map_err(to_py_err)?;
+        Ok(BoxReservation { inner })
     }
 
     #[pyo3(signature = (outcomes, cheapest_stop_threshold=85.0))]

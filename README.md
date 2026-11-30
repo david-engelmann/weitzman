@@ -64,11 +64,22 @@ Fixed Best-of-8                    8.00         104500.0             72.681
 Cheapest-First (>=88)              6.65          67690.9             79.597
 ------------------------------------------------------------------------------------
 Compute saved vs Fixed Best-of-8: 60.49%
+
+Across-episode learning leg (300 episodes, one miscalibrated prior)
+Static priors mean net utility:  72.081
+Learned priors mean net utility: 73.063
+Learned reservation order: mid_coder(72.9) -> cheap_shot(56.2) -> overhyped_model(55.5)
 ```
 
 <!-- bench-provenance:start -->
-> **Library time:** median **4.49 ms** (IQR 2.37–20.93 ms) over 5 runs · wall time 472.23 ms · Apple M3 Max · rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew) · Python 3.12.7 · outcome lines verified identical across all runs · [raw results](./benchmarks/results/latest.json)
+> **Library time:** 2.21 ms (final run) · median wall **1296.4 ms** over 5 runs · AMD EPYC 9D25 (Muse VM, shared) · rustc 1.91.1 · Python 3.12.3 · measured at parent 3ede325 · [raw results](./benchmarks/results/latest.json)
 <!-- bench-provenance:end -->
+
+## Across-Episode Learning (0.4.0)
+
+`PandoraScheduler.update_prior(box_id, observations, prior_strength)` carries realized episode outcomes into a box's prior for the next episode's routing, using the exact conjugate posterior of each family: Beta–Bernoulli on normalized outcomes for `Beta` boxes, Normal–Normal with the prior weighted as `prior_strength` pseudo-observations for `Normal` boxes, and Dirichlet–multinomial (observations counted to their nearest support atom) for `Discrete` boxes. Sequential updates compose exactly when the caller passes the accumulated strength. `Uniform` boxes refuse the update — the family has no conjugate posterior, and an endpoint-only rule would discard the interior evidence. Updates are refused mid-episode for opened boxes; apply them between episodes, after `reset()`.
+
+The benchmark's learning leg makes one tool lie about itself (advertised N(74, 13.5), truly N(45, 13.5)) next to two honest tools: over 300 episodes the learned scheduler demotes the liar to last in the reservation order and lifts mean net utility from 72.081 (static priors) to 73.063. The gain is deliberately reported at its real size — the miscalibrated probe is cheap, so the prize for catching it is bounded — and the Rust oracle suite pins the same effect at a wider margin on a two-tool scenario, plus the closed-form posterior of every family.
 
 ---
 

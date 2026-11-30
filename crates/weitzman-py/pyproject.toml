@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "weitzman"
-version = "0.1.0"
+version = "0.4.0"
 description = "Pandora's Box optimal sequential search, reservation prices, and adaptive Best-of-N probing"
 readme = "../../README.md"
 requires-python = ">=3.9"
