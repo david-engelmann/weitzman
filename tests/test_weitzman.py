@@ -162,3 +162,41 @@ def test_snapshot_roundtrip() -> None:
     assert restored.next_action().probe_ids == sched.next_action().probe_ids
     with pytest.raises(ValueError):
         weitzman.PandoraScheduler.from_bytes(b"junk")
+
+
+def test_update_prior_normal_exact_and_functional() -> None:
+    box = weitzman.CandidateBox.normal("tool", cost=1.0, mean=0.0, std_dev=2.0)
+    sigma_before = box.reservation_price()
+    updated = box.update_prior([1.0, 3.0], prior_strength=4.0)
+    # The frozen original is unchanged; the copy carries the posterior:
+    # mean (4*0 + 4)/6 = 2/3 pulls the reservation price up.
+    assert box.reservation_price() == sigma_before
+    assert updated.expected_gross_value() == pytest.approx(2.0 / 3.0)
+    assert updated.reservation_price() > sigma_before
+
+
+def test_update_prior_scheduler_reorders_and_guards_episode() -> None:
+    boxes = [
+        weitzman.CandidateBox.normal("flashy", cost=1.0, mean=8.0, std_dev=1.0),
+        weitzman.CandidateBox.normal("steady", cost=1.0, mean=5.0, std_dev=1.0),
+    ]
+    sched = weitzman.PandoraScheduler(boxes, outside_option=0.0)
+    assert sched.reservations()[0].id == "flashy"
+    rec = sched.update_prior("flashy", [1.0, 2.0, 1.5, 2.5, 1.0], prior_strength=5.0)
+    assert rec.id == "flashy"
+    assert sched.reservations()[0].id == "steady"
+    step = sched.next_action()
+    assert step.action == "probe"
+    sched.record_outcome(step.probe_ids[0], 4.0)
+    with pytest.raises(ValueError):
+        sched.update_prior(step.probe_ids[0], [4.0], prior_strength=10.0)
+
+
+def test_update_prior_uniform_refused_and_beta_exact() -> None:
+    uni = weitzman.CandidateBox.uniform("u", cost=1.0, low=0.0, high=10.0)
+    with pytest.raises(ValueError):
+        uni.update_prior([5.0], prior_strength=10.0)
+    beta = weitzman.CandidateBox.beta("b", cost=1.0, alpha=2.0, beta=3.0, scale=10.0)
+    out = beta.update_prior([10.0, 0.0, 5.0], prior_strength=999.0)
+    # y = [1, 0, 0.5]: alpha 2 -> 3.5, beta 3 -> 4.5; mean = 10 * 3.5/8.
+    assert out.expected_gross_value() == pytest.approx(10.0 * 3.5 / 8.0)

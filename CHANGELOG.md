@@ -2,6 +2,45 @@
 
 All notable changes to `weitzman` are documented in this file.
 
+## [0.4.0] - 2026-11-30
+
+### Added
+- Empirical-Bayes conjugate prior updates for repeated tool routing
+  across episodes: `RewardDistribution::updated`,
+  `CandidateBox::update_prior`, and
+  `PandoraScheduler::update_prior(box_id, observations,
+  prior_strength) -> BoxReservation`, which recomputes the box's
+  reservation price and re-sorts the probe order. Posteriors stay in
+  family: Beta–Bernoulli on normalized outcomes
+  (`alpha += sum(y)`, `beta += sum(1 - y)`; the prior's strength is
+  intrinsic, so `prior_strength` is ignored), Normal–Normal with the
+  prior weighted as `prior_strength` pseudo-observations
+  (`mean' = (k*mean + sum(x)) / (k + n)`,
+  `std_dev' = std_dev * sqrt(k / (k + n))`; the `sqrt(k / (k + n))`
+  form is what makes sequential updates compose exactly when the
+  caller passes the accumulated strength), and Dirichlet–multinomial
+  for discrete supports (total prior concentration `prior_strength`,
+  observations counted to their nearest atom). `Uniform` refuses:
+  the family has no conjugate posterior. Updates on a box already
+  opened in the current episode are refused (`AlreadyOpened`) so a
+  running episode's policy semantics stay those of its starting
+  priors; apply updates between episodes, after `reset()`.
+- Oracles (`crates/weitzman/tests/phase2_update_prior.rs`, 6 tests):
+  every family's posterior checked against its closed form exactly;
+  batch and sequential updates compose for Normal and Discrete;
+  out-of-support Beta observations, non-finite observations, and
+  invalid strengths refused; scheduler updates reorder the probe
+  order and respect the episode boundary; a seeded 300-episode
+  two-tool simulation (an overhyped N(8, 1) tool that truly pays
+  N(2, 1) against an honest N(5, 1)) shows learning beating static
+  priors by a wide margin. Benchmark gains a learning leg on a
+  three-tool scenario with the same miscalibration pattern at bench
+  scale: static 72.081 vs learned 73.063 mean net utility over 300
+  episodes, the miscalibrated tool demoted to last in the learned
+  reservation order; the main Best-of-8 line is unchanged
+  (84.286 mean net, 60.49% compute saved). Test counts: **19 Rust**
+  (3 unit + 16 integration, plus 1 doc test), **14 Python**.
+
 ## [Unreleased]
 
 ### Added

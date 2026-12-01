@@ -118,5 +118,73 @@ def run_benchmark() -> None:
     )
 
 
+def run_learning_leg() -> None:
+    """Across-episode learning with a miscalibrated prior (0.4.0).
+
+    `overhyped_model` advertises N(74, 13.5) but truly pays
+    N(45, 13.5); the other two tools are honestly calibrated. The
+    static arm replays 300 episodes with frozen priors; the learning
+    arm carries conjugate `update_prior` posteriors across episodes
+    (observations only from boxes actually probed, prior strengths
+    accumulated). Deterministic SplitMix64/Box-Muller draws.
+    """
+
+    def make_boxes() -> list[weitzman.CandidateBox]:
+        return [
+            weitzman.CandidateBox.normal("overhyped_model", cost=4.40, mean=74.0, std_dev=13.5),
+            weitzman.CandidateBox.beta("mid_coder", cost=3.20, alpha=8.0, beta=2.2, scale=98.0),
+            weitzman.CandidateBox.beta("cheap_shot", cost=0.90, alpha=4.0, beta=3.0, scale=92.0),
+        ]
+
+    def draw(ep: int, box_id: str) -> float:
+        sb = ep * 10_000 + 7_777
+        if box_id == "overhyped_model":
+            return 45.0 + 13.5 * box_muller(sb + 4, sb + 5)
+        if box_id == "mid_coder":
+            return 98.0 * sample_beta(8.0, 2.2, sb + 2_400)
+        return 92.0 * sample_beta(4.0, 3.0, sb + 100)
+
+    def run_episode(sched: weitzman.PandoraScheduler, ep: int) -> tuple[float, dict[str, list[float]]]:
+        observed: dict[str, list[float]] = {}
+        while True:
+            step = sched.next_action()
+            if step.action == "stop":
+                best = sched.current_best if sched.current_best is not None else 0.0
+                return best - sched.total_probe_spend, observed
+            for box_id in step.probe_ids:
+                value = draw(ep, box_id)
+                sched.record_outcome(box_id, value)
+                observed.setdefault(box_id, []).append(value)
+
+    n_episodes = 300
+    static_total = 0.0
+    for ep in range(n_episodes):
+        sched = weitzman.PandoraScheduler(make_boxes(), outside_option=30.0)
+        net, _ = run_episode(sched, ep)
+        static_total += net
+
+    learn_total = 0.0
+    sched = weitzman.PandoraScheduler(make_boxes(), outside_option=30.0)
+    strength = {r.id: 25.0 for r in sched.reservations()}
+    for ep in range(n_episodes):
+        net, observed = run_episode(sched, ep)
+        learn_total += net
+        sched.reset()
+        for box_id, obs in observed.items():
+            sched.update_prior(box_id, obs, prior_strength=strength[box_id])
+            strength[box_id] += len(obs)
+    learned_order = " -> ".join(
+        f"{r.id}({r.reservation_price:.1f})" for r in sched.reservations()
+    )
+
+    print(
+        f"\nAcross-episode learning leg (300 episodes, one miscalibrated prior)\n"
+        f"Static priors mean net utility:  {static_total / n_episodes:.3f}\n"
+        f"Learned priors mean net utility: {learn_total / n_episodes:.3f}\n"
+        f"Learned reservation order: {learned_order}"
+    )
+
+
 if __name__ == "__main__":
     run_benchmark()
+    run_learning_leg()

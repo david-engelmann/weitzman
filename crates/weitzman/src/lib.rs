@@ -139,6 +139,138 @@ pub enum RewardDistribution {
     },
 }
 
+impl RewardDistribution {
+    /// Empirical-Bayes conjugate update of this prior with realized
+    /// reward `observations` from previous episodes, for repeated tool
+    /// routing: the posterior stays in the same family.
+    ///
+    /// - `Beta`: exact Beta–Bernoulli conjugacy on the normalized
+    ///   outcome `y = (v - shift) / scale` — `alpha += sum(y)`,
+    ///   `beta += sum(1 - y)`. The prior's strength is intrinsic
+    ///   (`alpha + beta`), so `prior_strength` is ignored. Observations
+    ///   outside `[shift, shift + scale]` are refused.
+    /// - `Normal`: exact Normal–Normal conjugacy under a known
+    ///   observation noise, with the prior weighted as `prior_strength`
+    ///   pseudo-observations (its effective sample size, must be > 0):
+    ///   `mean' = (k * mean + sum(x)) / (k + n)` and
+    ///   `std_dev' = std_dev * sqrt(k / (k + n))`. Sequential updates
+    ///   compose exactly when the caller passes the accumulated
+    ///   strength `k + n` of the previous update.
+    /// - `Discrete`: Dirichlet–multinomial conjugacy with total prior
+    ///   concentration `prior_strength` spread as `prior_strength *
+    ///   probs`; each observation is counted toward its nearest support
+    ///   atom, and the posterior is the Dirichlet mean
+    ///   `(k * p_j + c_j) / (k + n)`. Like the Normal update, sequential
+    ///   updates compose exactly when the caller passes the accumulated
+    ///   strength `k + n` of the previous update.
+    /// - `Uniform`: no conjugate update exists; returns
+    ///   `InvalidDistribution`. (Endpoint-only updates would discard
+    ///   the interior evidence and are not a posterior.)
+    ///
+    /// An empty `observations` slice returns the prior unchanged.
+    pub fn updated(
+        &self,
+        id: &str,
+        observations: &[f64],
+        prior_strength: f64,
+    ) -> Result<Self, WeitzmanError> {
+        if !prior_strength.is_finite() || prior_strength < 0.0 {
+            return Err(WeitzmanError::InvalidDistribution {
+                id: id.to_owned(),
+                reason: "prior_strength must be finite and >= 0",
+            });
+        }
+        for &v in observations {
+            if !v.is_finite() {
+                return Err(WeitzmanError::InvalidRealizedValue {
+                    id: id.to_owned(),
+                    value: v,
+                });
+            }
+        }
+        if observations.is_empty() {
+            return Ok(self.clone());
+        }
+        let n = observations.len() as f64;
+        match *self {
+            RewardDistribution::Beta {
+                alpha,
+                beta,
+                scale,
+                shift,
+            } => {
+                let mut a = alpha;
+                let mut b = beta;
+                for &v in observations {
+                    let y = (v - shift) / scale;
+                    if !(0.0..=1.0).contains(&y) {
+                        return Err(WeitzmanError::InvalidRealizedValue {
+                            id: id.to_owned(),
+                            value: v,
+                        });
+                    }
+                    a += y;
+                    b += 1.0 - y;
+                }
+                Ok(RewardDistribution::Beta {
+                    alpha: a,
+                    beta: b,
+                    scale,
+                    shift,
+                })
+            }
+            RewardDistribution::Normal { mean, std_dev } => {
+                let k = prior_strength;
+                if k <= 0.0 {
+                    return Err(WeitzmanError::InvalidDistribution {
+                        id: id.to_owned(),
+                        reason: "normal prior update requires prior_strength > 0",
+                    });
+                }
+                let sum: f64 = observations.iter().sum();
+                let denom = k + n;
+                Ok(RewardDistribution::Normal {
+                    mean: (k * mean + sum) / denom,
+                    std_dev: std_dev * (k / denom).sqrt(),
+                })
+            }
+            RewardDistribution::Discrete {
+                ref values,
+                ref probs,
+            } => {
+                let k = prior_strength;
+                let mut counts = vec![0.0_f64; values.len()];
+                for &v in observations {
+                    let mut best = 0usize;
+                    let mut best_d = f64::INFINITY;
+                    for (j, &atom) in values.iter().enumerate() {
+                        let d = (v - atom).abs();
+                        if d < best_d {
+                            best_d = d;
+                            best = j;
+                        }
+                    }
+                    counts[best] += 1.0;
+                }
+                let denom = k + n;
+                let new_probs: Vec<f64> = probs
+                    .iter()
+                    .zip(counts.iter())
+                    .map(|(&p, &c)| (k * p + c) / denom)
+                    .collect();
+                Ok(RewardDistribution::Discrete {
+                    values: values.clone(),
+                    probs: new_probs,
+                })
+            }
+            RewardDistribution::Uniform { .. } => Err(WeitzmanError::InvalidDistribution {
+                id: id.to_owned(),
+                reason: "uniform family has no conjugate prior update",
+            }),
+        }
+    }
+}
+
 /// Unopened candidate alternative (model, reasoning branch, or tool) with probe cost and prior.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CandidateBox {
@@ -358,6 +490,22 @@ impl CandidateBox {
     #[must_use]
     pub fn reservation_price(&self) -> f64 {
         solve_reservation_price(&self.distribution, self.cost)
+    }
+
+    /// Apply the empirical-Bayes conjugate prior update (see
+    /// [`RewardDistribution::updated`]) to this box's distribution in
+    /// place, carrying learned episode evidence into the next episode's
+    /// routing. The reservation price is derived from the distribution
+    /// on demand, so it reflects the posterior immediately.
+    pub fn update_prior(
+        &mut self,
+        observations: &[f64],
+        prior_strength: f64,
+    ) -> Result<(), WeitzmanError> {
+        self.distribution = self
+            .distribution
+            .updated(&self.id, observations, prior_strength)?;
+        Ok(())
     }
 }
 
@@ -763,6 +911,47 @@ impl PandoraScheduler {
             _ => {}
         }
         Ok(())
+    }
+
+    /// Carry episode evidence into the prior of an unopened box for
+    /// the next episode's routing: applies the conjugate update (see
+    /// [`RewardDistribution::updated`]), recomputes the box's
+    /// reservation price, and re-sorts the probe order. Returns the
+    /// updated reservation record. Refused for a box already opened in
+    /// the current episode — update between episodes (after
+    /// [`PandoraScheduler::reset`] or on a fresh scheduler), never
+    /// mid-episode, so the running episode's policy semantics stay
+    /// those of the priors it started with.
+    pub fn update_prior(
+        &mut self,
+        box_id: &str,
+        observations: &[f64],
+        prior_strength: f64,
+    ) -> Result<BoxReservation, WeitzmanError> {
+        let Some(&idx) = self.box_index.get(box_id) else {
+            return Err(WeitzmanError::UnknownBoxId(box_id.to_owned()));
+        };
+        if self.opened[idx] {
+            return Err(WeitzmanError::AlreadyOpened(box_id.to_owned()));
+        }
+        self.boxes[idx].update_prior(observations, prior_strength)?;
+        self.boxes[idx].revalidate()?;
+        self.reservations[idx] = self.boxes[idx].reservation_price();
+        let reservations = &self.reservations;
+        let boxes = &self.boxes;
+        self.sorted_order.sort_by(|&a, &b| {
+            reservations[b]
+                .total_cmp(&reservations[a])
+                .then_with(|| boxes[a].cost.total_cmp(&boxes[b].cost))
+                .then_with(|| a.cmp(&b))
+        });
+        Ok(BoxReservation {
+            id: self.boxes[idx].id.clone(),
+            reservation_price: self.reservations[idx],
+            expected_gross_value: self.boxes[idx].expected_gross_value(),
+            probe_cost: self.boxes[idx].cost,
+            prerequisite_ids: self.boxes[idx].prerequisite_ids.clone(),
+        })
     }
 
     /// Reset all opened-box observations while retaining precomputed reservation prices.

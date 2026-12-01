@@ -36,4 +36,6 @@ The script generates 5,000 seeded episodes over 8 candidates and compares three 
 | Fixed Best-of-8 | Run all 8 candidates and keep the best |
 | Cheapest-First (>=88) | Run candidates in ascending cost until one scores at least 88 |
 
-The policy table and the compute-saved line are deterministic and should match the README exactly. The runtime and wall time lines depend on the machine. The README provenance block records the machine and toolchain behind its timings, and [benchmarks/results/latest.json](../benchmarks/results/latest.json) holds the raw runs.
+After the policy table the script runs a learning leg. Over 300 seeded episodes, one tool advertises a Normal prior with mean 74 but pays from mean 45, next to two honestly calibrated tools. The static arm keeps the advertised priors. The learning arm calls `update_prior` after each episode with the rewards it observed, accumulating each box's prior strength from 25. The script prints both arms' mean net utility and the learned reservation order.
+
+The policy table, the compute-saved line, and the learning-leg lines are deterministic and should match the README exactly. The runtime and wall time lines depend on the machine. The README provenance block records the machine and toolchain behind its timings, and [benchmarks/results/latest.json](../benchmarks/results/latest.json) holds the raw runs.

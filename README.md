@@ -64,6 +64,7 @@ probe spend so far: 1.00
 | Sequential policy | Recommends the next box to open or the stop, given what has been observed | `PandoraScheduler::next_action` |
 | Prerequisites | Respects an acyclic "open A before B" graph and rejects cycles at construction | `CandidateBox` `prerequisite_ids` |
 | Parallel batches | Recommends up to `max_parallel` boxes at once, dropping slots whose marginal gain does not cover their cost | `PandoraScheduler::next_batch` |
+| Across-episode learning | Folds realized outcomes into a box's prior between episodes with the exact conjugate update for Beta, Normal, and Discrete priors | `PandoraScheduler::update_prior` |
 | Offline evaluation | Replays outcome rows against open-everything and cheapest-first baselines | `PandoraScheduler::evaluate_episodes` |
 | Snapshots | Binary save and load of the scheduler and its live search state | `to_bytes`, `from_bytes` |
 | Python bindings | The same API as a PyO3 extension module | `crates/weitzman-py` |
@@ -113,10 +114,15 @@ Fixed Best-of-8                    8.00         104500.0             72.681
 Cheapest-First (>=88)              6.65          67690.9             79.597
 ------------------------------------------------------------------------------------
 Compute saved vs Fixed Best-of-8: 60.49%
+
+Across-episode learning leg (300 episodes, one miscalibrated prior)
+Static priors mean net utility:  72.081
+Learned priors mean net utility: 73.063
+Learned reservation order: mid_coder(72.9) -> cheap_shot(56.2) -> overhyped_model(55.5)
 ```
 
 <!-- bench-provenance:start -->
-> **Library time:** median **4.49 ms** (IQR 2.37 to 20.93 ms) over 5 runs · wall time 472.23 ms · Apple M3 Max · rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew) · Python 3.12.7 · outcome lines verified identical across all runs · [raw results](./benchmarks/results/latest.json)
+> **Library time:** 2.21 ms (final run) · median wall **1296.4 ms** over 5 runs · AMD EPYC 9D25 (shared VM) · rustc 1.91.1 · Python 3.12.3 · measured at parent 3ede325 · [raw results](./benchmarks/results/latest.json)
 <!-- bench-provenance:end -->
 
 The cross-library comparison in [scalepan](https://github.com/david-engelmann/scalepan) runs this crate on a different episode family and reports the result there.
@@ -149,6 +155,7 @@ Each library implements one mechanism for one decision an agent system makes rep
 - [docs/README.md](./docs/README.md) is the index.
 - [docs/reservation-prices.md](./docs/reservation-prices.md) covers the four priors, how `sigma` is solved, and input rules.
 - [docs/scheduler.md](./docs/scheduler.md) covers the stopping rule, prerequisites, batches, offline evaluation, and snapshots.
+- [docs/learning.md](./docs/learning.md) covers carrying realized outcomes into priors between episodes.
 - [docs/python-and-benchmark.md](./docs/python-and-benchmark.md) covers the Python setup and how to reproduce the benchmark.
 - [CHANGELOG.md](./CHANGELOG.md), [CONTRIBUTING.md](./CONTRIBUTING.md), and [SECURITY.md](./SECURITY.md).
 
