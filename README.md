@@ -32,6 +32,24 @@ Named after **Martin L. Weitzman** (1979), `weitzman` computes exact **reservati
 
 ---
 
+## Installation
+
+### Python (`PyPI` — prebuilt `abi3` wheels)
+
+```bash
+pip install weitzman
+# or with uv:
+uv add weitzman
+```
+
+### Rust (`crates.io` — zero Python dependencies)
+
+```bash
+cargo add weitzman
+```
+
+---
+
 ## Quickstart
 
 ```python
