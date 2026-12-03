@@ -71,12 +71,32 @@ probe spend so far: 1.00
 
 | Out of scope | Notes |
 | :--- | :--- |
-| Learning the priors | Callers supply each box's distribution |
+| Choosing starting priors | Callers supply each box's starting distribution. `update_prior` refines it from observed outcomes between episodes |
 | Correlated boxes | Reservation prices assume each box's value is independent of the others |
 | Running the candidates | The scheduler recommends, the caller opens boxes and reports values with `record_outcome` |
 | Network, async, or unsafe code | The core crate forbids `unsafe` |
 
 The single-box reservation-price rule is optimal for independent boxes without prerequisites. With prerequisites the scheduler follows the same descending order over the boxes that are currently unlocked, and the batch rule is a heuristic.
+
+---
+
+## Installation
+
+`weitzman` is not published to crates.io or PyPI yet, so `cargo add weitzman` and `pip install weitzman` do not work today. Both packages install from this repository.
+
+Rust, as a git dependency in your `Cargo.toml`:
+
+```toml
+[dependencies]
+weitzman = { git = "https://github.com/david-engelmann/weitzman" }
+```
+
+Python, built from source with a Rust toolchain installed:
+
+```bash
+python3 -m venv .venv
+./.venv/bin/pip install "weitzman @ git+https://github.com/david-engelmann/weitzman#subdirectory=crates/weitzman-py"
+```
 
 ---
 
