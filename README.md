@@ -174,6 +174,7 @@ Each library implements one mechanism for one decision an autonomous agent syste
 ## Documentation
 
 - [docs/README.md](./docs/README.md) is the index.
+- [docs/design.md](./docs/design.md) explains the problem, the mechanism, and the measured results, with the commands that reproduce each number.
 - [docs/reservation-prices.md](./docs/reservation-prices.md) covers the four priors, how `sigma` is solved, and input rules.
 - [docs/scheduler.md](./docs/scheduler.md) covers the stopping rule, prerequisites, batches, offline evaluation, and snapshots.
 - [docs/learning.md](./docs/learning.md) covers carrying realized outcomes into priors between episodes.

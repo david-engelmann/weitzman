@@ -527,6 +527,11 @@ impl CandidateBox {
     }
 
     /// Exact Weitzman reservation price `sigma_i` solving `E[max(V_i - sigma_i, 0)] = c_i`.
+    ///
+    /// `sigma` is not the mean. With the mean held fixed, a wider prior raises it, because
+    /// the upside is worth paying to see, and a higher cost lowers it. A cheap, uncertain box
+    /// can therefore outrank an expensive one with a higher mean. `examples/option_value.rs`
+    /// prints both effects.
     #[must_use]
     pub fn reservation_price(&self) -> f64 {
         solve_reservation_price(&self.distribution, self.cost)
@@ -643,6 +648,20 @@ pub struct PandoraScheduler {
 impl PandoraScheduler {
     /// Construct and validate a [`PandoraScheduler`], solving all reservation prices $\sigma_i$
     /// and checking prerequisite DAG acyclicity.
+    ///
+    /// `outside_option` is a value already in hand before any box is opened, such as a
+    /// fallback answer. It starts as the best value, so the search stops at once if it beats
+    /// every `sigma`, and it is restored by [`PandoraScheduler::reset`]. Boxes with equal
+    /// `sigma` are ordered by lower cost first, then by their position in `boxes`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`WeitzmanError::EmptyBoxes`] for an empty `boxes`,
+    /// [`WeitzmanError::InvalidOutsideOption`] for a non-finite `outside_option`,
+    /// [`WeitzmanError::DuplicateBoxId`] when two boxes share an id,
+    /// [`WeitzmanError::UnknownPrerequisite`] when a prerequisite names no box, and
+    /// [`WeitzmanError::CyclicPrerequisites`] when the prerequisites form a cycle. A box
+    /// that fails its own constructor's checks returns that constructor's error.
     pub fn new(
         boxes: Vec<CandidateBox>,
         outside_option: Option<f64>,

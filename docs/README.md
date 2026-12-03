@@ -2,6 +2,7 @@
 
 | Page | Read it for |
 | :--- | :--- |
+| [design.md](./design.md) | The problem weitzman solves, why it matters, the mechanism, and its measured results with the commands that reproduce them |
 | [reservation-prices.md](./reservation-prices.md) | The four value priors, how each reservation price is solved, and input rules |
 | [scheduler.md](./scheduler.md) | The stopping rule, prerequisites, parallel batches, offline evaluation, and snapshots |
 | [learning.md](./learning.md) | Carrying realized outcomes into a box's prior between episodes with `update_prior` |

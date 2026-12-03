@@ -1,6 +1,6 @@
 # weitzman examples
 
-Every example here runs from a clone and prints the output shown below it. The Rust examples live in [crates/weitzman/examples](../crates/weitzman/examples); the Python example is in this folder.
+Every example here runs from a clone and prints the output shown below it. The Rust examples live in [crates/weitzman/examples](../crates/weitzman/examples); the Python examples are in this folder.
 
 | Example | Shows | Run |
 | :--- | :--- | :--- |
@@ -8,10 +8,12 @@ Every example here runs from a clone and prints the output shown below it. The R
 | [batch.rs](../crates/weitzman/examples/batch.rs) | Prerequisites and parallel batch probing | `cargo run -p weitzman --example batch` |
 | [learning.rs](../crates/weitzman/examples/learning.rs) | Folding observed rewards into a prior between episodes | `cargo run -p weitzman --example learning` |
 | [offline_and_snapshots.rs](../crates/weitzman/examples/offline_and_snapshots.rs) | The reservation-price identity, offline policy evaluation, and a mid-search snapshot | `cargo run -p weitzman --example offline_and_snapshots` |
+| [option_value.rs](../crates/weitzman/examples/option_value.rs) | How prior spread and cost move a reservation price, and a cheap uncertain box outranking a steady expensive one | `cargo run -p weitzman --example option_value` |
 | [quickstart.py](./quickstart.py) | The Rust quickstart through the Python binding | `./.venv/bin/python examples/quickstart.py` |
 | [learning.py](./learning.py) | The Rust learning example through the Python binding | `./.venv/bin/python examples/learning.py` |
 | [batch.py](./batch.py) | The Rust batch example through the Python binding | `./.venv/bin/python examples/batch.py` |
 | [offline_and_snapshots.py](./offline_and_snapshots.py) | The Rust offline_and_snapshots example through the Python binding | `./.venv/bin/python examples/offline_and_snapshots.py` |
+| [option_value.py](./option_value.py) | The Rust option_value example through the Python binding | `./.venv/bin/python examples/option_value.py` |
 
 ## Rust
 
@@ -87,6 +89,30 @@ next step: Probe ["strong_model"]
 
 The first three lines check the defining identity: at each box's `sigma`, the expected excess `E[max(V - sigma, 0)]` equals its cost, for a Uniform, a Normal and a Discrete prior. `evaluate_episodes` then replays four rows of realized outcomes under three policies: the reservation-price policy, opening every box, and cheapest-first stopping at 75. On these rows the reservation-price policy opens 2 boxes per episode on average and keeps the highest net utility. The last lines open one box, save the scheduler to bytes, and check that the restored scheduler recommends the same next step. [docs/scheduler.md](../docs/scheduler.md) covers offline evaluation and snapshots.
 
+### option_value
+
+```bash
+cargo run -p weitzman --example option_value
+```
+
+```text
+mean 70, cost 1.00, varying std_dev
+  std_dev=  2.0  sigma= 69.62
+  std_dev=  5.0  sigma= 72.46
+  std_dev= 10.0  sigma= 79.02
+  std_dev= 20.0  sigma= 95.11
+mean 70, std_dev 10, varying cost
+  cost=  0.10  sigma= 89.38
+  cost=  1.00  sigma= 79.02
+  cost=  4.00  sigma= 69.98
+  cost= 10.00  sigma= 61.01
+ranking by sigma, not by mean
+  cheap_uncertain  E[V]= 68.00  cost= 0.50  sigma= 89.64
+  pricey_steady    E[V]= 78.00  cost= 6.00  sigma= 72.13
+```
+
+With the mean fixed, a wider prior raises `sigma` and a higher cost lowers it. That is why `cheap_uncertain`, with a mean of 68, is opened before `pricey_steady`, with a mean of 78.
+
 ## Python
 
 Build the extension first, as described in [docs/python-and-benchmark.md](../docs/python-and-benchmark.md):
@@ -159,4 +185,24 @@ snapshot of 241 bytes; restored next step matches = True
 next step: Probe ["strong_model"]
 ```
 
-`batch.py` prints exactly what the Rust batch example prints. `offline_and_snapshots.py` matches the Rust run except that Python shows the current best as `10.0` rather than `Some(10.0)`, and `True` rather than `true`. In Python, `total_probe_spend` and `current_best` are properties.
+```bash
+./.venv/bin/python examples/option_value.py
+```
+
+```text
+mean 70, cost 1.00, varying std_dev
+  std_dev=  2.0  sigma= 69.62
+  std_dev=  5.0  sigma= 72.46
+  std_dev= 10.0  sigma= 79.02
+  std_dev= 20.0  sigma= 95.11
+mean 70, std_dev 10, varying cost
+  cost=  0.10  sigma= 89.38
+  cost=  1.00  sigma= 79.02
+  cost=  4.00  sigma= 69.98
+  cost= 10.00  sigma= 61.01
+ranking by sigma, not by mean
+  cheap_uncertain  E[V]= 68.00  cost= 0.50  sigma= 89.64
+  pricey_steady    E[V]= 78.00  cost= 6.00  sigma= 72.13
+```
+
+`batch.py` and `option_value.py` print exactly what their Rust examples print. `offline_and_snapshots.py` matches the Rust run except that Python shows the current best as `10.0` rather than `Some(10.0)`, and `True` rather than `true`. In Python, `total_probe_spend` and `current_best` are properties.
