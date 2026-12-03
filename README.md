@@ -32,6 +32,8 @@ After observing 98.0 -> Stop
 
 Each line is a candidate with its reservation price `sigma`, prior mean `E[V]`, and cost to try. The scheduler opens the highest `sigma` first. Once it observes 98.0, no remaining candidate's `sigma` exceeds that value, so it stops without paying for the other two. The gap in `sigma` is much smaller than the gap in mean, since `sigma` also prices in cost and spread. `fast_coder` trails `frontier_reasoner` by 20.20 in mean but only 5.29 in `sigma`.
 
+![weitzman quickstart, captured from a real run](./assets/quickstart-demo.svg)
+
 Prerequisites and parallel batches:
 
 ```bash
@@ -50,9 +52,9 @@ probe spend so far: 1.00
 
 `unit_tests` has the highest price but waits for `draft_patch`, its prerequisite.
 
-![weitzman Best-of-8 money shot](./assets/money-shot.svg)
+![weitzman Best-of-8 benchmark results](./assets/money-shot.svg)
 
-![weitzman live terminal session](./assets/demo.svg)
+![weitzman benchmark, captured from a real run](./assets/demo.svg)
 
 ---
 
@@ -175,7 +177,8 @@ Each library implements one mechanism for one decision an autonomous agent syste
 - [docs/reservation-prices.md](./docs/reservation-prices.md) covers the four priors, how `sigma` is solved, and input rules.
 - [docs/scheduler.md](./docs/scheduler.md) covers the stopping rule, prerequisites, batches, offline evaluation, and snapshots.
 - [docs/learning.md](./docs/learning.md) covers carrying realized outcomes into priors between episodes.
-- [docs/python-and-benchmark.md](./docs/python-and-benchmark.md) covers the Python setup and how to reproduce the benchmark.
+- [docs/python-and-benchmark.md](./docs/python-and-benchmark.md) covers the Python setup, how to reproduce the benchmark, and how to regenerate the demo images.
+- [examples/README.md](./examples/README.md) lists every runnable Rust and Python example with its output.
 - [CHANGELOG.md](./CHANGELOG.md), [CONTRIBUTING.md](./CONTRIBUTING.md), and [SECURITY.md](./SECURITY.md).
 
 ---
