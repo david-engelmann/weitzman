@@ -8,7 +8,7 @@ fn to_py_err(err: core::WeitzmanError) -> PyErr {
     PyValueError::new_err(err.to_string())
 }
 
-#[pyclass(module = "weitzman._weitzman", frozen)]
+#[pyclass(module = "weitzman._weitzman", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct CandidateBox {
     pub(crate) inner: core::CandidateBox,
@@ -145,7 +145,7 @@ impl CandidateBox {
     }
 }
 
-#[pyclass(module = "weitzman._weitzman", frozen)]
+#[pyclass(module = "weitzman._weitzman", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct BoxReservation {
     inner: core::BoxReservation,
@@ -189,7 +189,7 @@ impl BoxReservation {
     }
 }
 
-#[pyclass(module = "weitzman._weitzman", frozen)]
+#[pyclass(module = "weitzman._weitzman", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct SearchStep {
     inner: core::SearchStep,
@@ -233,7 +233,7 @@ impl SearchStep {
     }
 }
 
-#[pyclass(module = "weitzman._weitzman", frozen)]
+#[pyclass(module = "weitzman._weitzman", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct FleetBenchmarkReport {
     inner: core::FleetBenchmarkReport,
@@ -377,7 +377,7 @@ impl PandoraScheduler {
         cheapest_stop_threshold: f64,
     ) -> PyResult<FleetBenchmarkReport> {
         let rep = py
-            .allow_threads(|| {
+            .detach(|| {
                 self.inner
                     .evaluate_episodes(&outcomes, cheapest_stop_threshold)
             })

@@ -43,6 +43,9 @@ All notable changes to `weitzman` are documented in this file.
 
 ## [Unreleased]
 
+### Changed
+- Upgraded `weitzman-py` Python bindings from `pyo3 0.24` to `pyo3 0.30.1` (`abi3-py39`), added `docs/` API reference and index, and refreshed `assets/demo.svg` via `docs/demo/capture.py`.
+
 ### Added
 - Phase 1 correctness hardening (brief §5, gates G1–G4):
   `crates/weitzman/tests/phase1_oracles.rs` (10 tests) verifies the

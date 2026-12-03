@@ -39,39 +39,56 @@ const INV_SQRT_2PI: f64 = 0.398_942_280_401_432_7;
 /// Errors returned by `weitzman` distribution constructors and search schedulers.
 #[derive(Debug, Clone, PartialEq, Error)]
 pub enum WeitzmanError {
+    /// The scheduler was given no boxes.
     #[error("scheduler requires at least one candidate box")]
     EmptyBoxes,
+    /// A box id is empty or only whitespace.
     #[error("box id must be non-empty")]
     EmptyBoxId,
+    /// Two boxes share the same id.
     #[error("duplicate box id: '{0}'")]
     DuplicateBoxId(String),
+    /// An id passed to the scheduler does not match any box.
     #[error("unknown box id: '{0}'")]
     UnknownBoxId(String),
+    /// A box lists a prerequisite id that does not match any box.
     #[error("unknown prerequisite id '{prereq}' on box '{box_id}'")]
     UnknownPrerequisite { box_id: String, prereq: String },
+    /// The prerequisite graph has a cycle.
     #[error("prerequisite graph contains a cycle involving '{0}'")]
     CyclicPrerequisites(String),
+    /// An outcome was recorded for a box that is already open.
     #[error("box '{0}' has already been opened")]
     AlreadyOpened(String),
+    /// An outcome was recorded for a box whose prerequisite is still closed.
     #[error("box '{box_id}' cannot be opened before prerequisite '{prereq}'")]
     UnsatisfiedPrerequisite { box_id: String, prereq: String },
+    /// A probe cost is not finite and strictly positive.
     #[error("invalid probe cost for '{id}': {value} (must be finite and > 0)")]
     InvalidCost { id: String, value: f64 },
+    /// The outside option is not finite.
     #[error("invalid outside_option: {0} (must be finite)")]
     InvalidOutsideOption(f64),
+    /// A realized value is not finite.
     #[error("invalid realized value for '{id}': {value} (must be finite)")]
     InvalidRealizedValue { id: String, value: f64 },
+    /// Distribution parameters are invalid, with the reason given.
     #[error("invalid distribution parameters for '{id}': {reason}")]
     InvalidDistribution { id: String, reason: &'static str },
+    /// A batch was requested with `max_parallel` of zero.
     #[error("invalid max_parallel: {0} (must be >= 1)")]
     InvalidMaxParallel(usize),
+    /// An outcome row has a different number of columns than there are boxes.
     #[error(
         "simulation matrix shape mismatch: expected {expected_cols} columns, got {actual_cols}"
     )]
     MatrixDimensionMismatch {
+        /// Number of boxes in the scheduler.
         expected_cols: usize,
+        /// Number of columns in the offending row.
         actual_cols: usize,
     },
+    /// A binary snapshot could not be decoded, with the reason given.
     #[error("corrupted binary state snapshot: {0}")]
     CorruptedSnapshot(&'static str),
 }
@@ -111,9 +128,13 @@ pub enum RewardDistribution {
     Normal { mean: f64, std_dev: f64 },
     /// Scaled and shifted Beta distribution `shift + scale * Beta(alpha, beta)`.
     Beta {
+        /// First Beta shape parameter, finite and greater than 0.
         alpha: f64,
+        /// Second Beta shape parameter, finite and greater than 0.
         beta: f64,
+        /// Width of the support, `shift` to `shift + scale`.
         scale: f64,
+        /// Lower end of the support.
         shift: f64,
     },
 }
@@ -253,9 +274,13 @@ impl RewardDistribution {
 /// Unopened candidate alternative (model, reasoning branch, or tool) with probe cost and prior.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CandidateBox {
+    /// Unique, non-empty identifier.
     pub id: String,
+    /// Cost paid to open the box, finite and greater than 0.
     pub cost: f64,
+    /// Prior over the value revealed when the box is opened.
     pub distribution: RewardDistribution,
+    /// Ids of boxes that must be open before this one can be opened.
     pub prerequisite_ids: Vec<String>,
 }
 
@@ -487,10 +512,15 @@ impl CandidateBox {
 /// Precomputed reservation metadata for a [`CandidateBox`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct BoxReservation {
+    /// Box identifier.
     pub id: String,
+    /// Reservation price `sigma_i`.
     pub reservation_price: f64,
+    /// Prior mean `E[V_i]`.
     pub expected_gross_value: f64,
+    /// Cost to open the box.
     pub probe_cost: f64,
+    /// Ids of boxes that must be opened first.
     pub prerequisite_ids: Vec<String>,
 }
 
@@ -504,6 +534,7 @@ pub enum SearchAction {
 }
 
 impl SearchAction {
+    /// Lowercase name of the action, `"probe"` or `"stop"`.
     #[must_use]
     pub const fn as_str(self) -> &'static str {
         match self {
@@ -516,25 +547,40 @@ impl SearchAction {
 /// Step recommendation returned by [`PandoraScheduler::next_action`] or [`PandoraScheduler::next_batch`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SearchStep {
+    /// Whether to open boxes or stop.
     pub action: SearchAction,
+    /// Boxes to open now. Empty when the action is `Stop`.
     pub probe_ids: Vec<String>,
+    /// Id holding the best value so far, `"outside_option"` if that is still best, or none.
     pub commit_id: Option<String>,
+    /// Best value observed so far, including the outside option.
     pub current_best: Option<f64>,
+    /// Highest reservation price among boxes that can be opened now, or none if no box can be opened.
     pub top_reservation: Option<f64>,
 }
 
 /// Summary report comparing adaptive Weitzman search against fixed Best-of-N and naive baselines.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct FleetBenchmarkReport {
+    /// Number of outcome rows evaluated.
     pub episodes: usize,
+    /// Sum over episodes of best value minus probe spend under the reservation-price policy.
     pub weitzman_net_utility: f64,
+    /// Mean boxes opened per episode under the reservation-price policy.
     pub weitzman_avg_probes: f64,
+    /// Total probe spend under the reservation-price policy.
     pub weitzman_total_cost: f64,
+    /// Sum over episodes of best value minus probe spend when every box is opened.
     pub best_of_all_net_utility: f64,
+    /// Boxes opened per episode when every box is opened.
     pub best_of_all_avg_probes: f64,
+    /// Total probe spend when every box is opened.
     pub best_of_all_total_cost: f64,
+    /// Sum over episodes of best value minus probe spend under cheapest-first with a fixed stop threshold.
     pub cheapest_first_net_utility: f64,
+    /// Mean boxes opened per episode under cheapest-first.
     pub cheapest_first_avg_probes: f64,
+    /// Total probe spend under cheapest-first.
     pub cheapest_first_total_cost: f64,
 }
 
@@ -662,11 +708,13 @@ impl PandoraScheduler {
             .collect()
     }
 
+    /// Total cost of the boxes opened since construction or the last [`Self::reset`].
     #[must_use]
     pub const fn total_probe_spend(&self) -> f64 {
         self.total_probe_spend
     }
 
+    /// Best value observed so far, starting from the outside option if one was given.
     #[must_use]
     pub const fn current_best(&self) -> Option<f64> {
         self.best_value

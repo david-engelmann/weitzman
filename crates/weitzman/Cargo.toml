@@ -5,7 +5,6 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-homepage = "https://github.com/david-engelmann/weitzman"
 documentation = "https://docs.rs/weitzman"
 description = "Pandora's Box optimal sequential search, reservation prices, and adaptive Best-of-N probing"
 readme = "../../README.md"
