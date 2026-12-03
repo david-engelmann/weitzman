@@ -53,7 +53,12 @@ pub enum WeitzmanError {
     UnknownBoxId(String),
     /// A box lists a prerequisite id that does not match any box.
     #[error("unknown prerequisite id '{prereq}' on box '{box_id}'")]
-    UnknownPrerequisite { box_id: String, prereq: String },
+    UnknownPrerequisite {
+        /// Id of the box that lists the prerequisite.
+        box_id: String,
+        /// The prerequisite id that matches no box.
+        prereq: String,
+    },
     /// The prerequisite graph has a cycle.
     #[error("prerequisite graph contains a cycle involving '{0}'")]
     CyclicPrerequisites(String),
@@ -62,19 +67,39 @@ pub enum WeitzmanError {
     AlreadyOpened(String),
     /// An outcome was recorded for a box whose prerequisite is still closed.
     #[error("box '{box_id}' cannot be opened before prerequisite '{prereq}'")]
-    UnsatisfiedPrerequisite { box_id: String, prereq: String },
+    UnsatisfiedPrerequisite {
+        /// Id of the box that was recorded.
+        box_id: String,
+        /// The prerequisite that is still closed.
+        prereq: String,
+    },
     /// A probe cost is not finite and strictly positive.
     #[error("invalid probe cost for '{id}': {value} (must be finite and > 0)")]
-    InvalidCost { id: String, value: f64 },
+    InvalidCost {
+        /// Id of the box.
+        id: String,
+        /// The rejected cost.
+        value: f64,
+    },
     /// The outside option is not finite.
     #[error("invalid outside_option: {0} (must be finite)")]
     InvalidOutsideOption(f64),
     /// A realized value is not finite.
     #[error("invalid realized value for '{id}': {value} (must be finite)")]
-    InvalidRealizedValue { id: String, value: f64 },
+    InvalidRealizedValue {
+        /// Id of the box.
+        id: String,
+        /// The rejected value.
+        value: f64,
+    },
     /// Distribution parameters are invalid, with the reason given.
     #[error("invalid distribution parameters for '{id}': {reason}")]
-    InvalidDistribution { id: String, reason: &'static str },
+    InvalidDistribution {
+        /// Id of the box.
+        id: String,
+        /// Which parameter rule was broken.
+        reason: &'static str,
+    },
     /// A batch was requested with `max_parallel` of zero.
     #[error("invalid max_parallel: {0} (must be >= 1)")]
     InvalidMaxParallel(usize),
@@ -121,11 +146,26 @@ impl NeumaierSum {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum RewardDistribution {
     /// Exact finite discrete / empirical support `{(values[k], probs[k])}`.
-    Discrete { values: Vec<f64>, probs: Vec<f64> },
+    Discrete {
+        /// Support points, non-empty and finite.
+        values: Vec<f64>,
+        /// Probability of each support point, same length as `values`, each finite and at least 0, summing to 1.
+        probs: Vec<f64>,
+    },
     /// Continuous Uniform distribution on `[low, high]`.
-    Uniform { low: f64, high: f64 },
+    Uniform {
+        /// Lower bound, finite.
+        low: f64,
+        /// Upper bound, finite and greater than `low`.
+        high: f64,
+    },
     /// Gaussian distribution `N(mean, std_dev^2)`.
-    Normal { mean: f64, std_dev: f64 },
+    Normal {
+        /// Mean, finite.
+        mean: f64,
+        /// Standard deviation, finite and greater than 0.
+        std_dev: f64,
+    },
     /// Scaled and shifted Beta distribution `shift + scale * Beta(alpha, beta)`.
     Beta {
         /// First Beta shape parameter, finite and greater than 0.
