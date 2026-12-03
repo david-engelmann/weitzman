@@ -9,6 +9,7 @@ Every example here runs from a clone and prints the output shown below it. The R
 | [learning.rs](../crates/weitzman/examples/learning.rs) | Folding observed rewards into a prior between episodes | `cargo run -p weitzman --example learning` |
 | [offline_and_snapshots.rs](../crates/weitzman/examples/offline_and_snapshots.rs) | The reservation-price identity, offline policy evaluation, and a mid-search snapshot | `cargo run -p weitzman --example offline_and_snapshots` |
 | [quickstart.py](./quickstart.py) | The Rust quickstart through the Python binding | `./.venv/bin/python examples/quickstart.py` |
+| [learning.py](./learning.py) | The Rust learning example through the Python binding | `./.venv/bin/python examples/learning.py` |
 
 ## Rust
 
@@ -108,3 +109,19 @@ After observing 98.0 -> action=stop
 ```
 
 In Python, `SearchStep.action` is the string `"probe"` or `"stop"`.
+
+```bash
+./.venv/bin/python examples/learning.py
+```
+
+```text
+Advertised priors
+  overhyped_model  sigma= 88.32  E[V]= 74.00
+  mid_coder        sigma= 72.76  E[V]= 70.00
+Updated overhyped_model: sigma=65.71  E[V]=58.11
+Learned priors
+  mid_coder        sigma= 72.76  E[V]= 70.00
+  overhyped_model  sigma= 65.71  E[V]= 58.11
+```
+
+The output matches the Rust learning example line for line.
