@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+#![warn(missing_docs)]
 //! Martin Weitzman's (1979) Pandora's Box optimal sequential search, exact reservation prices,
 //! marginal-aware parallel batch probing, and DAG-precedence-constrained adaptive Best-of-N.
 //!

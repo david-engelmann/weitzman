@@ -1,3 +1,4 @@
+#![warn(missing_docs)]
 //! Python bindings for the `weitzman` crate, built with PyO3 and imported as the `weitzman` package.
 //!
 //! Each class here wraps the core type of the same name and forwards to it; see the `weitzman`
