@@ -1,3 +1,8 @@
+//! Python bindings for the `weitzman` crate, built with PyO3 and imported as the `weitzman` package.
+//!
+//! Each class here wraps the core type of the same name and forwards to it; see the `weitzman`
+//! crate documentation for the math and the parameter rules.
+
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyTuple};
@@ -8,6 +13,8 @@ fn to_py_err(err: core::WeitzmanError) -> PyErr {
     PyValueError::new_err(err.to_string())
 }
 
+/// Python `CandidateBox`: an unopened candidate with a probe cost and a prior over its reward,
+/// wrapping `weitzman::CandidateBox`.
 #[pyclass(module = "weitzman._weitzman", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct CandidateBox {
@@ -145,6 +152,8 @@ impl CandidateBox {
     }
 }
 
+/// Python `BoxReservation`: the reservation price and probe cost computed for one candidate,
+/// wrapping `weitzman::BoxReservation`.
 #[pyclass(module = "weitzman._weitzman", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct BoxReservation {
@@ -189,6 +198,8 @@ impl BoxReservation {
     }
 }
 
+/// Python `SearchStep`: the scheduler's next recommendation, either probe or stop, wrapping
+/// `weitzman::SearchStep`.
 #[pyclass(module = "weitzman._weitzman", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct SearchStep {
@@ -233,6 +244,8 @@ impl SearchStep {
     }
 }
 
+/// Python `FleetBenchmarkReport`: offline evaluation of Weitzman search against open-every-box
+/// and cheapest-first baselines, wrapping `weitzman::FleetBenchmarkReport`.
 #[pyclass(module = "weitzman._weitzman", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct FleetBenchmarkReport {
@@ -299,6 +312,8 @@ impl FleetBenchmarkReport {
     }
 }
 
+/// Python `PandoraScheduler`: the stateful sequential and batch search scheduler, wrapping
+/// `weitzman::PandoraScheduler`.
 #[pyclass(module = "weitzman._weitzman")]
 pub struct PandoraScheduler {
     inner: core::PandoraScheduler,
