@@ -7,6 +7,7 @@ Every example here runs from a clone and prints the output shown below it. The R
 | [quickstart.rs](../crates/weitzman/examples/quickstart.rs) | Reservation prices for three candidates and the stopping rule | `cargo run -p weitzman --example quickstart` |
 | [batch.rs](../crates/weitzman/examples/batch.rs) | Prerequisites and parallel batch probing | `cargo run -p weitzman --example batch` |
 | [learning.rs](../crates/weitzman/examples/learning.rs) | Folding observed rewards into a prior between episodes | `cargo run -p weitzman --example learning` |
+| [offline_and_snapshots.rs](../crates/weitzman/examples/offline_and_snapshots.rs) | The reservation-price identity, offline policy evaluation, and a mid-search snapshot | `cargo run -p weitzman --example offline_and_snapshots` |
 | [quickstart.py](./quickstart.py) | The Rust quickstart through the Python binding | `./.venv/bin/python examples/quickstart.py` |
 
 ## Rust
@@ -61,6 +62,27 @@ Learned priors
 ```
 
 `overhyped_model` advertises a higher mean than it delivers. After `update_prior` folds in the observed rewards, its `sigma` drops below `mid_coder`'s and the probe order flips.
+
+### offline_and_snapshots
+
+```bash
+cargo run -p weitzman --example offline_and_snapshots
+```
+
+```text
+cheap_draft   sigma= 73.68  E[max(V - sigma, 0)]=0.5000  cost=0.50
+strong_model  sigma= 76.67  E[max(V - sigma, 0)]=4.0000  cost=4.00
+long_shot     sigma= 90.00  E[max(V - sigma, 0)]=1.0000  cost=1.00
+episodes=4
+weitzman        net= 316.50  avg_probes=2.00  spend=16.50
+open every box  net= 311.00  avg_probes=3.00  spend=22.00
+cheapest-first  net= 299.00  avg_probes=2.50  spend=17.00
+opened long_shot -> 10.0, current_best=Some(10.0), spend=1.00
+snapshot of 241 bytes; restored next step matches = true
+next step: Probe ["strong_model"]
+```
+
+The first three lines check the defining identity: at each box's `sigma`, the expected excess `E[max(V - sigma, 0)]` equals its cost, for a Uniform, a Normal and a Discrete prior. `evaluate_episodes` then replays four rows of realized outcomes under three policies: the reservation-price policy, opening every box, and cheapest-first stopping at 75. On these rows the reservation-price policy opens 2 boxes per episode on average and keeps the highest net utility. The last lines open one box, save the scheduler to bytes, and check that the restored scheduler recommends the same next step. [docs/scheduler.md](../docs/scheduler.md) covers offline evaluation and snapshots.
 
 ## Python
 

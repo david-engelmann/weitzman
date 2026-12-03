@@ -184,19 +184,19 @@ impl RewardDistribution {
     /// reward `observations` from previous episodes, for repeated tool
     /// routing: the posterior stays in the same family.
     ///
-    /// - `Beta`: exact Beta–Bernoulli conjugacy on the normalized
-    ///   outcome `y = (v - shift) / scale` — `alpha += sum(y)`,
+    /// - `Beta`: exact Beta-Bernoulli conjugacy on the normalized
+    ///   outcome `y = (v - shift) / scale`: `alpha += sum(y)`,
     ///   `beta += sum(1 - y)`. The prior's strength is intrinsic
     ///   (`alpha + beta`), so `prior_strength` is ignored. Observations
     ///   outside `[shift, shift + scale]` are refused.
-    /// - `Normal`: exact Normal–Normal conjugacy under a known
+    /// - `Normal`: exact Normal-Normal conjugacy under a known
     ///   observation noise, with the prior weighted as `prior_strength`
     ///   pseudo-observations (its effective sample size, must be > 0):
     ///   `mean' = (k * mean + sum(x)) / (k + n)` and
     ///   `std_dev' = std_dev * sqrt(k / (k + n))`. Sequential updates
     ///   compose exactly when the caller passes the accumulated
     ///   strength `k + n` of the previous update.
-    /// - `Discrete`: Dirichlet–multinomial conjugacy with total prior
+    /// - `Discrete`: Dirichlet-multinomial conjugacy with total prior
     ///   concentration `prior_strength` spread as `prior_strength *
     ///   probs`; each observation is counted toward its nearest support
     ///   atom, and the posterior is the Dirichlet mean
@@ -958,7 +958,7 @@ impl PandoraScheduler {
     /// [`RewardDistribution::updated`]), recomputes the box's
     /// reservation price, and re-sorts the probe order. Returns the
     /// updated reservation record. Refused for a box already opened in
-    /// the current episode — update between episodes (after
+    /// the current episode; update between episodes (after
     /// [`PandoraScheduler::reset`] or on a fresh scheduler), never
     /// mid-episode, so the running episode's policy semantics stay
     /// those of the priors it started with.
