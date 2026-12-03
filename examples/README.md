@@ -10,6 +10,8 @@ Every example here runs from a clone and prints the output shown below it. The R
 | [offline_and_snapshots.rs](../crates/weitzman/examples/offline_and_snapshots.rs) | The reservation-price identity, offline policy evaluation, and a mid-search snapshot | `cargo run -p weitzman --example offline_and_snapshots` |
 | [quickstart.py](./quickstart.py) | The Rust quickstart through the Python binding | `./.venv/bin/python examples/quickstart.py` |
 | [learning.py](./learning.py) | The Rust learning example through the Python binding | `./.venv/bin/python examples/learning.py` |
+| [batch.py](./batch.py) | The Rust batch example through the Python binding | `./.venv/bin/python examples/batch.py` |
+| [offline_and_snapshots.py](./offline_and_snapshots.py) | The Rust offline_and_snapshots example through the Python binding | `./.venv/bin/python examples/offline_and_snapshots.py` |
 
 ## Rust
 
@@ -125,3 +127,36 @@ Learned priors
 ```
 
 The output matches the Rust learning example line for line.
+
+```bash
+./.venv/bin/python examples/batch.py
+```
+
+```text
+unit_tests   sigma= 93.68  cost=0.50  after=["draft_patch"]
+draft_patch  sigma= 82.00  cost=1.00  after=[]
+big_model    sigma= 79.70  cost=5.00  after=[]
+small_model  sigma= 79.60  cost=0.40  after=[]
+batch of up to 3 -> ["draft_patch", "big_model", "small_model"]
+after draft_patch=74.0 -> Probe ["unit_tests"]
+probe spend so far: 1.00
+```
+
+```bash
+./.venv/bin/python examples/offline_and_snapshots.py
+```
+
+```text
+cheap_draft   sigma= 73.68  E[max(V - sigma, 0)]=0.5000  cost=0.50
+strong_model  sigma= 76.67  E[max(V - sigma, 0)]=4.0000  cost=4.00
+long_shot     sigma= 90.00  E[max(V - sigma, 0)]=1.0000  cost=1.00
+episodes=4
+weitzman        net= 316.50  avg_probes=2.00  spend=16.50
+open every box  net= 311.00  avg_probes=3.00  spend=22.00
+cheapest-first  net= 299.00  avg_probes=2.50  spend=17.00
+opened long_shot -> 10.0, current_best=10.0, spend=1.00
+snapshot of 241 bytes; restored next step matches = True
+next step: Probe ["strong_model"]
+```
+
+`batch.py` prints exactly what the Rust batch example prints. `offline_and_snapshots.py` matches the Rust run except that Python shows the current best as `10.0` rather than `Some(10.0)`, and `True` rather than `true`. In Python, `total_probe_spend` and `current_best` are properties.
