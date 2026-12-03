@@ -53,7 +53,12 @@ pub enum WeitzmanError {
     UnknownBoxId(String),
     /// A box lists a prerequisite id that does not match any box.
     #[error("unknown prerequisite id '{prereq}' on box '{box_id}'")]
-    UnknownPrerequisite { box_id: String, prereq: String },
+    UnknownPrerequisite {
+        /// Id of the box that lists the prerequisite.
+        box_id: String,
+        /// The prerequisite id that matches no box.
+        prereq: String,
+    },
     /// The prerequisite graph has a cycle.
     #[error("prerequisite graph contains a cycle involving '{0}'")]
     CyclicPrerequisites(String),
@@ -62,19 +67,39 @@ pub enum WeitzmanError {
     AlreadyOpened(String),
     /// An outcome was recorded for a box whose prerequisite is still closed.
     #[error("box '{box_id}' cannot be opened before prerequisite '{prereq}'")]
-    UnsatisfiedPrerequisite { box_id: String, prereq: String },
+    UnsatisfiedPrerequisite {
+        /// Id of the box that was recorded.
+        box_id: String,
+        /// The prerequisite that is still closed.
+        prereq: String,
+    },
     /// A probe cost is not finite and strictly positive.
     #[error("invalid probe cost for '{id}': {value} (must be finite and > 0)")]
-    InvalidCost { id: String, value: f64 },
+    InvalidCost {
+        /// Id of the box.
+        id: String,
+        /// The rejected cost.
+        value: f64,
+    },
     /// The outside option is not finite.
     #[error("invalid outside_option: {0} (must be finite)")]
     InvalidOutsideOption(f64),
     /// A realized value is not finite.
     #[error("invalid realized value for '{id}': {value} (must be finite)")]
-    InvalidRealizedValue { id: String, value: f64 },
+    InvalidRealizedValue {
+        /// Id of the box.
+        id: String,
+        /// The rejected value.
+        value: f64,
+    },
     /// Distribution parameters are invalid, with the reason given.
     #[error("invalid distribution parameters for '{id}': {reason}")]
-    InvalidDistribution { id: String, reason: &'static str },
+    InvalidDistribution {
+        /// Id of the box.
+        id: String,
+        /// Which parameter rule was broken.
+        reason: &'static str,
+    },
     /// A batch was requested with `max_parallel` of zero.
     #[error("invalid max_parallel: {0} (must be >= 1)")]
     InvalidMaxParallel(usize),
@@ -121,11 +146,26 @@ impl NeumaierSum {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum RewardDistribution {
     /// Exact finite discrete / empirical support `{(values[k], probs[k])}`.
-    Discrete { values: Vec<f64>, probs: Vec<f64> },
+    Discrete {
+        /// Support points, non-empty and finite.
+        values: Vec<f64>,
+        /// Probability of each support point, same length as `values`, each finite and at least 0, summing to 1.
+        probs: Vec<f64>,
+    },
     /// Continuous Uniform distribution on `[low, high]`.
-    Uniform { low: f64, high: f64 },
+    Uniform {
+        /// Lower bound, finite.
+        low: f64,
+        /// Upper bound, finite and greater than `low`.
+        high: f64,
+    },
     /// Gaussian distribution `N(mean, std_dev^2)`.
-    Normal { mean: f64, std_dev: f64 },
+    Normal {
+        /// Mean, finite.
+        mean: f64,
+        /// Standard deviation, finite and greater than 0.
+        std_dev: f64,
+    },
     /// Scaled and shifted Beta distribution `shift + scale * Beta(alpha, beta)`.
     Beta {
         /// First Beta shape parameter, finite and greater than 0.
@@ -144,19 +184,19 @@ impl RewardDistribution {
     /// reward `observations` from previous episodes, for repeated tool
     /// routing: the posterior stays in the same family.
     ///
-    /// - `Beta`: exact Beta–Bernoulli conjugacy on the normalized
-    ///   outcome `y = (v - shift) / scale` — `alpha += sum(y)`,
+    /// - `Beta`: exact Beta-Bernoulli conjugacy on the normalized
+    ///   outcome `y = (v - shift) / scale`: `alpha += sum(y)`,
     ///   `beta += sum(1 - y)`. The prior's strength is intrinsic
     ///   (`alpha + beta`), so `prior_strength` is ignored. Observations
     ///   outside `[shift, shift + scale]` are refused.
-    /// - `Normal`: exact Normal–Normal conjugacy under a known
+    /// - `Normal`: exact Normal-Normal conjugacy under a known
     ///   observation noise, with the prior weighted as `prior_strength`
     ///   pseudo-observations (its effective sample size, must be > 0):
     ///   `mean' = (k * mean + sum(x)) / (k + n)` and
     ///   `std_dev' = std_dev * sqrt(k / (k + n))`. Sequential updates
     ///   compose exactly when the caller passes the accumulated
     ///   strength `k + n` of the previous update.
-    /// - `Discrete`: Dirichlet–multinomial conjugacy with total prior
+    /// - `Discrete`: Dirichlet-multinomial conjugacy with total prior
     ///   concentration `prior_strength` spread as `prior_strength *
     ///   probs`; each observation is counted toward its nearest support
     ///   atom, and the posterior is the Dirichlet mean
@@ -487,6 +527,11 @@ impl CandidateBox {
     }
 
     /// Exact Weitzman reservation price `sigma_i` solving `E[max(V_i - sigma_i, 0)] = c_i`.
+    ///
+    /// `sigma` is not the mean. With the mean held fixed, a wider prior raises it, because
+    /// the upside is worth paying to see, and a higher cost lowers it. A cheap, uncertain box
+    /// can therefore outrank an expensive one with a higher mean. `examples/option_value.rs`
+    /// prints both effects.
     #[must_use]
     pub fn reservation_price(&self) -> f64 {
         solve_reservation_price(&self.distribution, self.cost)
@@ -603,6 +648,20 @@ pub struct PandoraScheduler {
 impl PandoraScheduler {
     /// Construct and validate a [`PandoraScheduler`], solving all reservation prices $\sigma_i$
     /// and checking prerequisite DAG acyclicity.
+    ///
+    /// `outside_option` is a value already in hand before any box is opened, such as a
+    /// fallback answer. It starts as the best value, so the search stops at once if it beats
+    /// every `sigma`, and it is restored by [`PandoraScheduler::reset`]. Boxes with equal
+    /// `sigma` are ordered by lower cost first, then by their position in `boxes`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`WeitzmanError::EmptyBoxes`] for an empty `boxes`,
+    /// [`WeitzmanError::InvalidOutsideOption`] for a non-finite `outside_option`,
+    /// [`WeitzmanError::DuplicateBoxId`] when two boxes share an id,
+    /// [`WeitzmanError::UnknownPrerequisite`] when a prerequisite names no box, and
+    /// [`WeitzmanError::CyclicPrerequisites`] when the prerequisites form a cycle. A box
+    /// that fails its own constructor's checks returns that constructor's error.
     pub fn new(
         boxes: Vec<CandidateBox>,
         outside_option: Option<f64>,
@@ -918,7 +977,7 @@ impl PandoraScheduler {
     /// [`RewardDistribution::updated`]), recomputes the box's
     /// reservation price, and re-sorts the probe order. Returns the
     /// updated reservation record. Refused for a box already opened in
-    /// the current episode — update between episodes (after
+    /// the current episode; update between episodes (after
     /// [`PandoraScheduler::reset`] or on a fresh scheduler), never
     /// mid-episode, so the running episode's policy semantics stay
     /// those of the priors it started with.
