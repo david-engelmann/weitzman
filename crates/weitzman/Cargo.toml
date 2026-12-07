@@ -6,9 +6,9 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 documentation = "https://docs.rs/weitzman"
-description = "Pandora's Box optimal sequential search, reservation prices, and adaptive Best-of-N probing"
+description = "Order expensive model and tool calls by priority score and stop once you have a good-enough answer"
 readme = "../../README.md"
-keywords = ["pandoras-box", "optimal-stopping", "search", "economics", "decision-theory"]
+keywords = ["ai-agents", "tool-routing", "optimal-stopping", "sequential-search", "pandoras-box"]
 categories = ["algorithms", "mathematics", "science"]
 
 [dependencies]

@@ -5,7 +5,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-description = "Python bindings for weitzman: Pandora's Box optimal sequential search, reservation prices, and adaptive Best-of-N probing"
+description = "Python bindings for weitzman: order expensive model and tool calls by priority score and stop once you have a good-enough answer"
 publish = false
 
 [lib]

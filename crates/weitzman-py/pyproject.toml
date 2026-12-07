@@ -5,12 +5,12 @@ build-backend = "maturin"
 [project]
 name = "weitzman"
 version = "0.4.0"
-description = "Pandora's Box optimal sequential search, reservation prices, and adaptive Best-of-N probing"
+description = "Order expensive model and tool calls by priority score and stop once you have a good-enough answer"
 readme = "../../README.md"
 requires-python = ">=3.9"
 license = { file = "../../LICENSE" }
 authors = [{ name = "David Engelmann" }]
-keywords = ["pandoras-box", "best-of-n", "agent-economics", "optimal-search", "routing"]
+keywords = ["ai-agents", "tool-routing", "optimal-stopping", "sequential-search", "pandoras-box"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",

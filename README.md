@@ -1,6 +1,6 @@
 <div align="center">
 
-![weitzman, Pandora's Box optimal sequential search](./assets/banner.jpg)
+![weitzman, sequential model and tool routing](./assets/banner.jpg)
 
 # weitzman
 
