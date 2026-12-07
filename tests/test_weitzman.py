@@ -200,3 +200,8 @@ def test_update_prior_uniform_refused_and_beta_exact() -> None:
     out = beta.update_prior([10.0, 0.0, 5.0], prior_strength=999.0)
     # y = [1, 0, 0.5]: alpha 2 -> 3.5, beta 3 -> 4.5; mean = 10 * 3.5/8.
     assert out.expected_gross_value() == pytest.approx(10.0 * 3.5 / 8.0)
+
+def test_version() -> None:
+    import weitzman
+    assert isinstance(weitzman.__version__, str)
+    assert weitzman.__version__ == "0.4.0"

@@ -9,6 +9,8 @@ __all__ = [
     "SearchStep",
 ]
 
+__version__: str
+
 @final
 class CandidateBox:
     @staticmethod

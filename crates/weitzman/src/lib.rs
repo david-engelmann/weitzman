@@ -1241,7 +1241,8 @@ impl PandoraScheduler {
         }
         cur += 4;
         let outside_option = read_opt_f64(bytes, &mut cur)?;
-        let count = read_u64(bytes, &mut cur)? as usize;
+        let count = usize::try_from(read_u64(bytes, &mut cur)?)
+            .map_err(|_| WeitzmanError::CorruptedSnapshot("box count overflow"))?;
         if count == 0 || count > 10_000 {
             return Err(WeitzmanError::CorruptedSnapshot("invalid box count"));
         }
@@ -1258,7 +1259,9 @@ impl PandoraScheduler {
             let tag = read_u8(bytes, &mut cur)?;
             let dist_kind = match tag {
                 0 => {
-                    let k = read_u64(bytes, &mut cur)? as usize;
+                    let k = usize::try_from(read_u64(bytes, &mut cur)?).map_err(|_| {
+                        WeitzmanError::CorruptedSnapshot("discrete support overflow")
+                    })?;
                     if k == 0 || k > 1_000_000 {
                         return Err(WeitzmanError::CorruptedSnapshot("invalid discrete support"));
                     }
@@ -1294,7 +1297,8 @@ impl PandoraScheduler {
                 },
                 _ => return Err(WeitzmanError::CorruptedSnapshot("unknown distribution tag")),
             };
-            let n_pre = read_u64(bytes, &mut cur)? as usize;
+            let n_pre = usize::try_from(read_u64(bytes, &mut cur)?)
+                .map_err(|_| WeitzmanError::CorruptedSnapshot("prerequisite count overflow"))?;
             if n_pre > 10_000 {
                 return Err(WeitzmanError::CorruptedSnapshot(
                     "invalid prerequisite count",

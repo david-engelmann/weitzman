@@ -6,6 +6,7 @@
 
 weitzman decides which candidate model, tool, or reasoning branch to try next and when to stop, by computing each candidate's Weitzman reservation price from its cost and value prior and probing in descending order until the best value seen beats every remaining price.
 
+[![CI](https://github.com/david-engelmann/weitzman/actions/workflows/ci.yml/badge.svg)](https://github.com/david-engelmann/weitzman/actions/workflows/ci.yml)
 [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](./crates/weitzman/src/lib.rs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)
 
