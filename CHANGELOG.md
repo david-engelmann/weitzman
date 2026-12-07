@@ -2,6 +2,28 @@
 
 All notable changes to `weitzman` are documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- Bounded `PandoraScheduler::from_bytes` box, discrete-support, and prerequisite pre-allocations by remaining wire bytes with corrupt-header regression tests.
+
+### Changed
+- Upgraded `weitzman-py` Python bindings from `pyo3 0.24` to `pyo3 0.30.1` (`abi3-py39`), added `docs/` API reference and index, and refreshed `assets/demo.svg` via `docs/demo/capture.py`.
+
+### Added
+- Phase 1 correctness hardening (brief §5, gates G1–G4):
+  `crates/weitzman/tests/phase1_oracles.rs` (10 tests) verifies the
+  reservation price against its defining equation
+  E[max(V - sigma, 0)] = c exactly for discrete supports (500 random
+  instances), in closed form for uniforms (300), and by independent
+  quadrature for normal (60) and beta (60, sin²-substituted Simpson
+  to smooth the endpoint singularities); evaluates the scheduler's
+  policy exactly over the full outcome tree and matches it against
+  a brute-force dynamic program for optimal play on 120 random
+  instances with n <= 4 boxes; and fuzzes `from_bytes` with 10,000
+  mutations that must never panic. Test counts: **13 Rust** (3 unit
+  + 10 integration), **11 Python**.
+
 ## [0.4.0] - 2026-11-30
 
 ### Added
@@ -40,25 +62,6 @@ All notable changes to `weitzman` are documented in this file.
   reservation order; the main Best-of-8 line is unchanged
   (84.286 mean net, 60.49% compute saved). Test counts: **19 Rust**
   (3 unit + 16 integration, plus 1 doc test), **14 Python**.
-
-## [Unreleased]
-
-### Changed
-- Upgraded `weitzman-py` Python bindings from `pyo3 0.24` to `pyo3 0.30.1` (`abi3-py39`), added `docs/` API reference and index, and refreshed `assets/demo.svg` via `docs/demo/capture.py`.
-
-### Added
-- Phase 1 correctness hardening (brief §5, gates G1–G4):
-  `crates/weitzman/tests/phase1_oracles.rs` (10 tests) verifies the
-  reservation price against its defining equation
-  E[max(V - sigma, 0)] = c exactly for discrete supports (500 random
-  instances), in closed form for uniforms (300), and by independent
-  quadrature for normal (60) and beta (60, sin²-substituted Simpson
-  to smooth the endpoint singularities); evaluates the scheduler's
-  policy exactly over the full outcome tree and matches it against
-  a brute-force dynamic program for optimal play on 120 random
-  instances with n <= 4 boxes; and fuzzes `from_bytes` with 10,000
-  mutations that must never panic. Test counts: **13 Rust** (3 unit
-  + 10 integration), **11 Python**.
 
 ## [0.1.0] - 2026-11-27
 

@@ -1245,6 +1245,11 @@ impl PandoraScheduler {
         if count == 0 || count > 10_000 {
             return Err(WeitzmanError::CorruptedSnapshot("invalid box count"));
         }
+        if count.saturating_mul(16) > bytes.len().saturating_sub(cur) {
+            return Err(WeitzmanError::CorruptedSnapshot(
+                "box count exceeds remaining bytes",
+            ));
+        }
 
         let mut boxes = Vec::with_capacity(count);
         for _ in 0..count {
@@ -1256,6 +1261,11 @@ impl PandoraScheduler {
                     let k = read_u64(bytes, &mut cur)? as usize;
                     if k == 0 || k > 1_000_000 {
                         return Err(WeitzmanError::CorruptedSnapshot("invalid discrete support"));
+                    }
+                    if k.saturating_mul(16) > bytes.len().saturating_sub(cur) {
+                        return Err(WeitzmanError::CorruptedSnapshot(
+                            "support size exceeds remaining bytes",
+                        ));
                     }
                     let mut vals = Vec::with_capacity(k);
                     let mut probs = Vec::with_capacity(k);
@@ -1288,6 +1298,11 @@ impl PandoraScheduler {
             if n_pre > 10_000 {
                 return Err(WeitzmanError::CorruptedSnapshot(
                     "invalid prerequisite count",
+                ));
+            }
+            if n_pre.saturating_mul(8) > bytes.len().saturating_sub(cur) {
+                return Err(WeitzmanError::CorruptedSnapshot(
+                    "prerequisite count exceeds remaining bytes",
                 ));
             }
             let mut prereqs = Vec::with_capacity(n_pre);

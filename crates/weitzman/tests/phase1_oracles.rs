@@ -462,3 +462,27 @@ fn snapshot_roundtrip_preserves_policy() {
     assert_eq!(restored.next_action(), sched.next_action());
     assert_eq!(restored.reservations(), sched.reservations());
 }
+
+#[test]
+fn snapshot_rejects_inflated_box_and_support_headers() {
+    let mut bad_boxes = Vec::from(*b"WZ01");
+    bad_boxes.push(0); // outside_option = None
+    bad_boxes.extend_from_slice(&10_000_u64.to_le_bytes());
+    assert!(matches!(
+        PandoraScheduler::from_bytes(&bad_boxes),
+        Err(weitzman::WeitzmanError::CorruptedSnapshot(_))
+    ));
+
+    let mut bad_support = Vec::from(*b"WZ01");
+    bad_support.push(0);
+    bad_support.extend_from_slice(&1_u64.to_le_bytes()); // count = 1
+    bad_support.extend_from_slice(&1_u64.to_le_bytes()); // id len = 1
+    bad_support.push(b'a');
+    bad_support.extend_from_slice(&1.0_f64.to_le_bytes()); // cost
+    bad_support.push(0); // tag = Discrete
+    bad_support.extend_from_slice(&1_000_000_u64.to_le_bytes()); // k = 1_000_000
+    assert!(matches!(
+        PandoraScheduler::from_bytes(&bad_support),
+        Err(weitzman::WeitzmanError::CorruptedSnapshot(_))
+    ));
+}
