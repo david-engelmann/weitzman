@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "weitzman"
 version = "0.4.0"
-description = "Order expensive model and tool calls by priority score and stop once you have a good-enough answer"
+description = "Pick which model or tool to try next"
 readme = "../../README.md"
 requires-python = ">=3.9"
 license = { file = "../../LICENSE" }
