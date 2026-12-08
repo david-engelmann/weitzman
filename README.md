@@ -7,6 +7,8 @@
 **Order model and tool calls and stop early using Weitzman's Pandora's Box reservation prices**
 
 [![CI](https://github.com/david-engelmann/weitzman/actions/workflows/ci.yml/badge.svg)](https://github.com/david-engelmann/weitzman/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/weitzman?style=flat-square&color=F59E0B)](https://crates.io/crates/weitzman)
+[![docs.rs](https://img.shields.io/docsrs/weitzman?style=flat-square)](https://docs.rs/weitzman)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](./crates/weitzman-py/pyproject.toml)
 [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](./crates/weitzman/src/lib.rs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)
@@ -84,12 +86,20 @@ assert sched.next_action().action == "stop"
 
 **Rust** (`crates/weitzman`):
 
+```sh
+cargo add weitzman
+```
+
+Or in `Cargo.toml`:
+
 ```toml
 [dependencies]
-weitzman = { git = "https://github.com/david-engelmann/weitzman" }
+weitzman = "0.4"
 ```
 
 **Python 3.9+** (`crates/weitzman-py`):
+
+Prebuilt wheels for Linux (`x86_64`, `aarch64`), macOS (`x86_64`, `aarch64`), and Windows (`x64`) are attached to [GitHub Releases](https://github.com/david-engelmann/weitzman/releases/latest). Or build from source:
 
 ```sh
 python3 -m venv .venv
