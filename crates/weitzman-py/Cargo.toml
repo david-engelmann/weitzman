@@ -5,7 +5,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-description = "Python bindings for weitzman: pick which model or tool to try next"
+description = "Python bindings for weitzman: order model and tool calls and stop early using Weitzman's Pandora's Box reservation prices"
 publish = false
 
 [lib]
