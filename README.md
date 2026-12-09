@@ -1,6 +1,6 @@
 <div align="center">
 
-![weitzman, sequential model and tool routing](./assets/banner.jpg)
+![weitzman, sequential model and tool routing](https://raw.githubusercontent.com/david-engelmann/weitzman/main/assets/banner.jpg)
 
 # weitzman
 
@@ -10,9 +10,9 @@
 [![crates.io](https://img.shields.io/crates/v/weitzman?style=flat-square&color=F59E0B)](https://crates.io/crates/weitzman)
 [![docs.rs](https://img.shields.io/docsrs/weitzman?style=flat-square)](https://docs.rs/weitzman)
 [![PyPI](https://img.shields.io/pypi/v/weitzman?style=flat-square&color=3776AB)](https://pypi.org/project/weitzman/)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](./crates/weitzman-py/pyproject.toml)
-[![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](./crates/weitzman/src/lib.rs)
-[![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](https://github.com/david-engelmann/weitzman/blob/main/crates/weitzman-py/pyproject.toml)
+[![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](https://github.com/david-engelmann/weitzman/blob/main/crates/weitzman/src/lib.rs)
+[![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](https://github.com/david-engelmann/weitzman/blob/main/LICENSE)
 
 [**The Problem**](#the-problem) · [**Did It Work?**](#did-it-actually-work) · [**Quickstart**](#30-second-quickstart) · [**Docs**](#install--docs)
 
@@ -30,7 +30,7 @@ Running Best-of-8 across expensive reasoning models, provers, and draft models s
 
 **Beats running all 8 every time (-60.5% compute), but read the honest `scalepan` downgrade: it ties simple cheapest-first when options overlap.**
 
-![weitzman compute savings and honest caveat](./assets/money-shot.svg)
+![weitzman compute savings and honest caveat](https://raw.githubusercontent.com/david-engelmann/weitzman/main/assets/money-shot.svg)
 
 | Search Policy (5,000 Best-of-8 episodes) | Avg Calls | Total Compute | Mean Net Quality |
 | :--- | :--- | :--- | :--- |
@@ -79,7 +79,7 @@ assert sched.next_action().action == "stop"
 <details>
 <summary>Terminal session recording</summary>
 
-![weitzman live terminal session](./assets/demo.svg)
+![weitzman live terminal session](https://raw.githubusercontent.com/david-engelmann/weitzman/main/assets/demo.svg)
 
 </details>
 
@@ -113,10 +113,10 @@ python3 -m venv .venv
 ```
 
 **Documentation:**
-- [Design overview](./docs/design.md): How reservation prices unify cost, upside, and stopping
-- [Reservation price math](./docs/reservation-prices.md): Exact solvers for Beta, Normal, Discrete, and Uniform priors
-- [Scheduler & online learning](./docs/scheduler.md): Updating tool priors across repeated tasks
-- [Benchmark JSON](./benchmarks/results/latest.json): 5,000-episode Best-of-8 and prior-learning numbers
+- [Design overview](https://github.com/david-engelmann/weitzman/blob/main/docs/design.md): How reservation prices unify cost, upside, and stopping
+- [Reservation price math](https://github.com/david-engelmann/weitzman/blob/main/docs/reservation-prices.md): Exact solvers for Beta, Normal, Discrete, and Uniform priors
+- [Scheduler & online learning](https://github.com/david-engelmann/weitzman/blob/main/docs/scheduler.md): Updating tool priors across repeated tasks
+- [Benchmark JSON](https://github.com/david-engelmann/weitzman/blob/main/benchmarks/results/latest.json): 5,000-episode Best-of-8 and prior-learning numbers
 
 ## The Agent Economics Suite
 
@@ -137,4 +137,4 @@ python3 -m venv .venv
 
 ## License
 
-MIT. Copyright (c) 2026 David Engelmann. See [LICENSE](./LICENSE).
+MIT. Copyright (c) 2026 David Engelmann. See [LICENSE](https://github.com/david-engelmann/weitzman/blob/main/LICENSE).

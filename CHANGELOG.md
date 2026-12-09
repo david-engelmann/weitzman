@@ -25,6 +25,14 @@ All notable changes to `weitzman` are documented in this file.
   mutations that must never panic. Test counts: **13 Rust** (3 unit
   + 10 integration), **11 Python**.
 
+## [0.4.1] - 2026-12-08
+
+### Fixed
+- Switched relative `README.md` asset and documentation links to canonical GitHub URLs so images and links render on `crates.io` and PyPI.
+
+### Changed
+- Added `homepage` metadata to `crates/weitzman/Cargo.toml` and updated `Cargo.lock` (`serde` / `serde_core` `1.0.230`).
+
 ## [0.4.0] - 2026-11-30
 
 ### Added
