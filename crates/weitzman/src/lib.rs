@@ -8,6 +8,14 @@
 //! reservation price `sigma_i` satisfying `E[max(V_i - sigma_i, 0)] = c_i` and executes
 //! the provably optimal adaptive policy: open `argmax_i sigma_i` iff `max_i sigma_i > v*`.
 //!
+//! # Install
+//!
+//! ```sh
+//! cargo add weitzman
+//! ```
+//!
+//! Python bindings are available via `pip install weitzman` (`import weitzman`).
+//!
 //! # Quickstart
 //!
 //! ```rust

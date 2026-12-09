@@ -44,6 +44,11 @@ Running Best-of-8 across expensive reasoning models, provers, and draft models s
 
 ## 30-Second Quickstart
 
+```sh
+pip install weitzman   # Python 3.9+ (prebuilt wheels)
+cargo add weitzman   # Rust
+```
+
 **Rust:**
 
 ```sh

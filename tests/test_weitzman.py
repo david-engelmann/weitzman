@@ -204,4 +204,4 @@ def test_update_prior_uniform_refused_and_beta_exact() -> None:
 def test_version() -> None:
     import weitzman
     assert isinstance(weitzman.__version__, str)
-    assert weitzman.__version__ == "0.4.1"
+    assert weitzman.__version__ == "0.4.2"

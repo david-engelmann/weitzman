@@ -25,6 +25,11 @@ All notable changes to `weitzman` are documented in this file.
   mutations that must never panic. Test counts: **13 Rust** (3 unit
   + 10 integration), **11 Python**.
 
+## [0.4.2] - 2026-12-09
+
+### Documentation
+- Added one-line `pip install weitzman` and `cargo add weitzman` install commands to the top of the `README.md` quickstart, `docs/README.md`, and `docs.rs` crate docs.
+
 ## [0.4.1] - 2026-12-08
 
 ### Fixed

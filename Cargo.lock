@@ -176,7 +176,7 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 
 [[package]]
 name = "weitzman"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "serde",
  "thiserror",
@@ -184,7 +184,7 @@ dependencies = [
 
 [[package]]
 name = "weitzman-py"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "pyo3",
  "weitzman",

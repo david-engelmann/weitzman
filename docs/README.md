@@ -2,6 +2,13 @@
 
 Plain-English overview and quickstart live in [../README.md](../README.md).
 
+## Install
+
+```sh
+pip install weitzman   # Python 3.9+ (prebuilt wheels)
+cargo add weitzman   # Rust
+```
+
 | Page | Read it for |
 | :--- | :--- |
 | [design.md](./design.md) | The problem weitzman solves, why it matters, the mechanism, and its measured results with the commands that reproduce them |
