@@ -6,7 +6,6 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 documentation = "https://docs.rs/weitzman"
-homepage = "https://github.com/david-engelmann/weitzman"
 description = "Order model and tool calls and stop early using Weitzman's Pandora's Box reservation prices"
 readme = "../../README.md"
 keywords = ["ai-agents", "tool-routing", "optimal-stopping", "sequential-search", "pandoras-box"]

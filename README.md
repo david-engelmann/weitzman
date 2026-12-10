@@ -28,19 +28,20 @@ Running Best-of-8 across expensive reasoning models, provers, and draft models s
 
 ## Did It Actually Work?
 
-**Beats running all 8 every time (-60.5% compute), but read the honest `scalepan` downgrade: it ties simple cheapest-first when options overlap.**
+**Verdict: Tie against simple cheapest-first (`+0.17` mean net utility across R2's 5 alternate seeds, range `-32.09` to `+21.47`, sign pattern `++-+-`). Role: reference / teaching implementation of Weitzman's Pandora's Box reservation rule.**
 
-![weitzman compute savings and honest caveat](https://raw.githubusercontent.com/david-engelmann/weitzman/main/assets/money-shot.svg)
+![weitzman honest tie against cheapest-first](https://raw.githubusercontent.com/david-engelmann/weitzman/main/assets/money-shot.svg)
 
-| Search Policy (5,000 Best-of-8 episodes) | Avg Calls | Total Compute | Mean Net Quality |
-| :--- | :--- | :--- | :--- |
-| **`weitzman` (Pandora score)** | **1.81** | **41,284 (-60.5%)** | **84.29** |
-| Cheapest-First (`>= 88`) | 6.65 | 67,691 | 79.60 |
-| Fixed Best-of-8 (run all) | 8.00 | 104,500 | 72.68 |
+In the pre-registered [`scalepan` v0.5 audit](https://github.com/david-engelmann/scalepan/blob/main/docs/results.md) (confirming the Q4/R2/S4 downgrade across overlapping distributions, 300 episodes/seed):
 
-**When it helps vs. when it does not (`scalepan` Q4/R2/S4 Downgrade):**
-- **Where it helps:** When candidate tools have **sharply different costs and quality spreads** (like a `$0.50` drafter vs a `$6.00` reasoner vs a symbolic verifier above), knowing both cost and upside variance saves huge compute vs Best-of-8.
-- **Honest downgrade (`scalepan` R2/S4):** When reward distributions overlap closely (`scalepan` Q4 300- and 1,500-episode tests), `weitzman` **tied simple cheapest-first** (winning base seed by +32.5, flipping negative `-14.6` and `-32.1` on 2 of 5 alternate seeds). Use cheapest-first unless your tools differ widely in variance.
+| Search Policy | Mean Net Utility (R2 Alt 5 Seeds) | Margin (`weitzman` - Baseline) | Sign Pattern | Verdict |
+| :--- | :--- | :--- | :--- | :--- |
+| **`weitzman` (Pandora score)** | 25,823.4 | **`+0.17`** (`-32.09` to `+21.47`) | `++-+-` | **Tie** |
+| **Cheapest-first** *(strongest simple baseline)* | 25,823.2 | baseline (indistinguishable) | baseline | **Tie** |
+
+**Assumptions & when it separates:**
+- **Seed-dependent tie on overlapping rewards:** Across the base seed plus `R2` (`20261129` `+32.5`, and alternates `+20.6`, `+5.5`, `-14.6`, `+21.5`, `-32.1`) and at `1,500` episodes (`S4`: `seed 20261203` stays negative `-4.0`), Pandora's reservation index is statistically indistinguishable from running the cheapest model first and stopping at a threshold.
+- **Scenario dependence:** Pandora scheduling separates mainly when candidate reward variances and probe costs diverge sharply (`fast_draft` vs expensive deep prover with mismatched stops, e.g. `+96.5` / `+137.6` under cost-regime shifts in `R2`), where plain cheapest-first thresholds become suboptimal.
 
 ## 30-Second Quickstart
 
