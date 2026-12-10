@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "weitzman"
-version = "0.4.2"
+version = "0.4.3"
 description = "Order model and tool calls and stop early using Weitzman's Pandora's Box reservation prices"
 readme = "../../README.md"
 requires-python = ">=3.9"

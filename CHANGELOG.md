@@ -2,6 +2,12 @@
 
 All notable changes to `weitzman` are documented in this file.
 
+## [0.4.3] - 2026-12-10
+
+### Changed
+- Updated `README.md` (`Did It Actually Work`) and `assets/money-shot.svg` with strong-baseline `scalepan` v0.5 margins, multi-seed spreads, and honest verdicts.
+- Removed the redundant `package.homepage` key from `crates/weitzman/Cargo.toml` to eliminate the Cargo manifest warning.
+
 ## [Unreleased]
 
 ### Fixed
@@ -12,7 +18,7 @@ All notable changes to `weitzman` are documented in this file.
 - Upgraded `weitzman-py` Python bindings from `pyo3 0.24` to `pyo3 0.30.1` (`abi3-py39`), added `docs/` API reference and index, and refreshed `assets/demo.svg` via `docs/demo/capture.py`.
 
 ### Added
-- Phase 1 correctness hardening (brief §5, gates G1–G4):
+- Phase 1 correctness hardening (brief §5, gates G1-G4):
   `crates/weitzman/tests/phase1_oracles.rs` (10 tests) verifies the
   reservation price against its defining equation
   E[max(V - sigma, 0)] = c exactly for discrete supports (500 random
@@ -47,14 +53,14 @@ All notable changes to `weitzman` are documented in this file.
   `PandoraScheduler::update_prior(box_id, observations,
   prior_strength) -> BoxReservation`, which recomputes the box's
   reservation price and re-sorts the probe order. Posteriors stay in
-  family: Beta–Bernoulli on normalized outcomes
+  family: Beta-Bernoulli on normalized outcomes
   (`alpha += sum(y)`, `beta += sum(1 - y)`; the prior's strength is
-  intrinsic, so `prior_strength` is ignored), Normal–Normal with the
+  intrinsic, so `prior_strength` is ignored), Normal-Normal with the
   prior weighted as `prior_strength` pseudo-observations
   (`mean' = (k*mean + sum(x)) / (k + n)`,
   `std_dev' = std_dev * sqrt(k / (k + n))`; the `sqrt(k / (k + n))`
   form is what makes sequential updates compose exactly when the
-  caller passes the accumulated strength), and Dirichlet–multinomial
+  caller passes the accumulated strength), and Dirichlet-multinomial
   for discrete supports (total prior concentration `prior_strength`,
   observations counted to their nearest atom). `Uniform` refuses:
   the family has no conjugate posterior. Updates on a box already
