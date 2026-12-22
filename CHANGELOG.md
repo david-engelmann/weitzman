@@ -2,6 +2,10 @@
 
 All notable changes to `weitzman` are documented in this file.
 
+## Unreleased
+
+- Suite hygiene: added `deny.toml`, set crate `homepage` to `https://david-engelmann.github.io/scalepan/`, linked `cambist v1.0.0` + live WASM playground and the `scalepan` empirical report site, and decoupled `macos` from blocking GitHub Release creation in `release.yml`.
+
 ## [0.4.3] - 2026-12-10
 
 ### Changed

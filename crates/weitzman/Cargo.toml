@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
+homepage.workspace = true
 documentation = "https://docs.rs/weitzman"
 description = "Order model and tool calls and stop early using Weitzman's Pandora's Box reservation prices"
 readme = "../../README.md"
